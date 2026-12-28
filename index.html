@@ -3133,7 +3133,9 @@ function visibleEvents(events,width,duration,minNewsScore){
  if(width<112)return []
  const {gap,pad,card}=noteMetrics(width)
  const threshold=duration<=3600?25:duration>=14400?45:40,half=card/2
- const ranked=events.slice().sort((a,b)=>Number(b.item.ref===panels[0]?.pinned)-Number(a.item.ref===panels[0]?.pinned)||b.item.score-a.item.score||b.item.time-a.item.time)
+ const latest=duration<=3600?events.reduce((best,e)=>e.x>=0&&e.x<=width&&e.item.score>=Math.max(threshold,minNewsScore)&&(!best||e.item.time>best.item.time)?e:best,null):null
+ const priority=e=>e.item.ref===panels[0]?.pinned?2:e===latest?1:0
+ const ranked=events.slice().sort((a,b)=>priority(b)-priority(a)||b.item.score-a.item.score||b.item.time-a.item.time)
  const maxCount=Math.min(10,Math.max(2,Math.floor((width-pad*2+gap)/(card+gap))*2))
  const stride=(card+gap)/2,labels=new Set()
  let result=[]
@@ -3286,12 +3288,12 @@ function applyUpdates(delta){
  if(delta.janName&&typeof delta.janName==='string')defs.jan[0]=delta.janName
  displayMacro(macro)
 }
-async function refreshFeed(){
+async function refreshFeed(fresh=false){
  if(loadingFeed)return
  loadingFeed=true
  try{
   let feed,backup=false
-  const suffix='news.json?v='+Math.floor(Date.now()/300000)
+  const suffix='news.json?v='+(fresh?Date.now():Math.floor(Date.now()/300000))
   try{
    feed=await getJson('https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/'+suffix,7500)
    if(!Number.isFinite(Date.parse(feed.updatedAt))||!Array.isArray(feed.events))throw Error()
@@ -3819,7 +3821,7 @@ function init(){
  }
  applySettings({...saved,rowH:null,panelTFs:isNews?['1h']:BINANCE_TFS,userTFs:BINANCE_TFS})
  newsVisibility();bootCommon()
- refreshFeed()
+ refreshFeed(true)
  setInterval(()=>{if(!document.hidden){refreshFeed();fillStandalone()}},300000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshFeed()})
 }
