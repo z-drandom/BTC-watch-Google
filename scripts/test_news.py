@@ -1,3 +1,4 @@
+import os,re,io,news_rules as nr
 import json, unittest, tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -9,6 +10,37 @@ R=dict(id=0,keep=True,quote="Bitcoin ETF net inflows",title="比特币基金录�
 
 
 class Tests(unittest.TestCase):
+    def setUp(self):
+        for ctx in [patch.dict(os.environ,{'GITHUB_STEP_SUMMARY':''}),
+                    patch.dict(f.C,dict(min_score=15,importance_weight=52,component_min=20)),
+                    patch.object(f,'DOWN',re.compile('net outflows'))]:
+            ctx.start()
+            self.addCleanup(ctx.stop)
+
+    def test_policy(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'NEWS_RULES.md'
+            src=nr.FILE.read_text()
+            for threshold,expected in [(15,1),(80,0)]:
+                p.write_text(re.sub(r'(?m)^min_score\s*=\s*\d+',f'min_score = {threshold}',src))
+                settings,version=nr.load_rules(p)
+                with patch.dict(f.C,dict(min_score=settings['min_score'])),patch.object(f,'ask',return_value=dict(rows=[R])):
+                    self.assertEqual(len(f.review([X],[])),expected)
+            p.write_text(src.replace('min_score','min_scorre'))
+            self.assertRaises(ValueError,nr.load_rules,p)
+
+    def test_wire(self):
+        def response(obj):
+            return io.BytesIO(json.dumps(dict(choices=[dict(finish_reason='stop',message=dict(content=json.dumps(obj)))])).encode())
+        with patch.dict(os.environ,{'DEEPSEEK_API_KEY':'fixture'}),patch.object(f.urllib.request,'urlopen',side_effect=[response(dict(rows=[R])),response(dict(rows=[R])),response(dict(ids=[],view='')),response(dict(rows=[]))]) as wire:
+            f.synthesis(f.review([X],[]),[])
+            us.render(f.datetime.now(f.CN),[dict(X,body='fixture',date='2026-01-01')],[])
+            prompts=nr.load_rules()[0]['prompts']
+            for call,key in zip(wire.call_args_list,['initial','review','final','us'],strict=True):
+                msgs=json.loads(call.args[0].data)['messages']
+                self.assertEqual(msgs[0]['content'],prompts['system'])
+                self.assertIn(prompts[key].replace('{limit}',str(f.C['max_publish'])),msgs[1]['content'])
+
     def test_disagree(self):
         with patch.object(f,'ask',side_effect=[dict(rows=[R]),dict(rows=[dict(R,bias=-1)])]):
             self.assertEqual(f.review([X],[]),[])

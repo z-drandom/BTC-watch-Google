@@ -5,13 +5,8 @@ from urllib.parse import urljoin,urlsplit,urlencode
 import xml.etree.ElementTree as ET
 from fetch_news import CN, NY, ROOT, get, url, clean, timestamp, ask, zh, evidence
 
-SITES={
- '白宫':'https://www.whitehouse.gov/news/',
- '众院议长':'https://www.speaker.gov/feed/',
- '众院民主党领导层':'https://democraticleader.house.gov/media/press-releases',
- '国会':'https://www.congress.gov/',
- 'CBO':'https://www.cbo.gov/publications/all/rss.xml',
-}
+from news_rules import C, VERSION
+SITES=C['us_sources']
 TYPES=dict(HR='house-bill',S='senate-bill',HRES='house-resolution',SRES='senate-resolution',
            HJRES='house-joint-resolution',SJRES='senate-joint-resolution',
            HCONRES='house-concurrent-resolution',SCONRES='senate-concurrent-resolution')
@@ -53,7 +48,7 @@ def fetch(name,start,end):
 
 
 def collect_us(end):
-    start=end-timedelta(hours=24)
+    start=end-timedelta(hours=C['us_hours'])
     items,missing,seen=[],[],set()
     for name,base in SITES.items():
         try:
@@ -91,21 +86,19 @@ def collect_us(end):
         except Exception as e:
             print('::warning::US source unavailable',name,type(e).__name__)
             missing.append(name)
-    if len(set(missing)&set(SITES))>=3:
+    if len(set(missing)&set(SITES))>len(SITES)-C['min_us']:
         raise RuntimeError('insufficient US coverage')
     return items,list(dict.fromkeys(missing))
 
 
 def render(end,items,missing):
-    lines=['# 美国两党每日简报','北京时间 '+end.strftime('%Y-%m-%d %H:%M')+' · 过去 24 小时']
+    lines=['# 美国两党每日简报','北京时间 '+end.strftime('%Y-%m-%d %H:%M')+" · 过去 "+str(C["us_hours"])+" 小时"]
     if missing:
         lines.append('核查不完整，未覆盖或时间待核对的来源为 '+'、'.join(missing)+'。')
     facts=[]
     if items:
         public=[dict(id=i,source=x['source'],title=x['title'],body=x['body'],date=x['date']) for i,x in enumerate(items)]
-        out=ask("""整理美国政治主线，只选重要新增。行政行动、提案、两党主张、实际表决、CBO估算必须区分。按原文确认党籍，不凭网站位置推断党籍。
-同一议题并排展示各方，对照国会行动和CBO原文，缺记录不得推断投票或金额。每行一句完整中文事实，明确谁做了什么、数字与影响，禁用标题党。
-返回 {"lead":"一句主线","rows":[{"id":0,"quote":"连续原文证据","fact":"完整中文事实句"}],"risk":"下一步观察因素"}。无重要新增返回 {"rows":[]}。""",public)
+        out=ask(C['prompts']['us'],public)
         facts=[]
         used=set()
         for row in out['rows']:
@@ -126,18 +119,19 @@ def render(end,items,missing):
     if not items or not facts:
         lines.append('已核实范围内无重大新增。')
     lines.append(' · '.join(f'[{n}]({u})' for n,u in SITES.items()))
+    lines.append('规则版本 '+VERSION)
     return '\n\n'.join(lines)+'\n'
 
 
 def run():
     end=datetime.now(CN)
     target=ROOT/'US-Daily.md'
-    if target.exists() and end.date().isoformat() in target.read_text().splitlines()[2] and '核查不完整' not in target.read_text():
+    if target.exists() and ('规则版本 '+VERSION) in target.read_text() and end.date().isoformat() in target.read_text().splitlines()[2] and '核查不完整' not in target.read_text():
         return
     if end.hour<8:
         return
     items,missing=collect_us(end)
-    if target.exists() and end.date().isoformat() in target.read_text().splitlines()[2]:
+    if target.exists() and ('规则版本 '+VERSION) in target.read_text() and end.date().isoformat() in target.read_text().splitlines()[2]:
         if missing and any(n in target.read_text().split('。')[0] for n in missing) and not items:
             return
     report=render(end,items,missing)
