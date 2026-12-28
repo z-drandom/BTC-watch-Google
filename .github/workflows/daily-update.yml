@@ -25,13 +25,27 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch news & run dual-path scoring
+      - name: Offline regression checks
+        run: python3 -m unittest discover -s scripts -p "test_news.py"
+
+      - name: DeepSeek news review
+        id: news
+        continue-on-error: true
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: python3 scripts/fetch_news.py
 
+      - name: US daily official-source brief
+        id: politics
+        continue-on-error: true
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+        run: python3 scripts/us_daily.py
+
       - name: Fetch ANT & NVDA equities data
+        id: equities
+        continue-on-error: true
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
@@ -41,10 +55,15 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add news.json equities.json
+          if [ "${{ steps.news.outcome }}" = success ]; then git add news.json; fi
+          if [ "${{ steps.equities.outcome }}" = success ]; then git add equities.json; fi
+          if [ "${{ steps.politics.outcome }}" = success ] && [ -f US-Daily.md ]; then git add US-Daily.md; fi
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "chore: auto-update news.json and equities.json"
+            git commit -m "chore: update reviewed feeds"
             git push
           fi
+      - name: Report failed news run
+        if: steps.news.outcome == 'failure' || steps.politics.outcome == 'failure' || steps.equities.outcome == 'failure'
+        run: exit 1
