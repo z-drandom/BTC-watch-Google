@@ -41,6 +41,7 @@ jobs:
       - name: Verify live DeepSeek response without publishing
         if: inputs.verify_only
         env:
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: python3 scripts/news_rules.py --live
   update:
@@ -64,6 +65,7 @@ jobs:
         id: news
         continue-on-error: true
         env:
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: python3 scripts/fetch_news.py
 
