@@ -66,7 +66,7 @@ if __name__=='__main__':
         result=ask('只做离线样例核验，按附带初评规则判断纯行情标题。只返回 JSON 对象，tag 原样返回输入的 tag，keep 为布尔值。\n'+RUBRIC.split('逐条返回')[0],dict(tag=tag,title='BTC price rises 2%'))
         require(result.get('tag')==tag and result.get('keep') is False,'DeepSeek 样例应排除纯行情或核对验证标记')
         from fetch_news import rows
-        probe=rows(RUBRIC,[dict(id=0,source='模拟测试',title='House committee proposes Bitcoin reserve bill',excerpt='The House committee proposed a Bitcoin reserve bill. No vote has taken place.',date='2026-12-28')],recent=[])[0]
+        probe=rows(RUBRIC,[dict(id=0,source='模拟测试',title='Senate committee proposes stablecoin licensing bill',excerpt='The Senate committee proposed a stablecoin licensing bill. No vote has taken place.',date='2026-12-28')],recent=[])[0]
         label=probe.get('label','')
         if probe['keep']:
             require(0<len(label)<=18 and re.search('[一-龥]',label) and not re.search(r'[<>#\\[\\]\\n]',label),'label')

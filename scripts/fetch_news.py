@@ -367,13 +367,21 @@ def collect(end):
     start=end-LOOKBACK_HOURS*3600000
     def one(feed):
         try:
-            return rss(feed,start,end)
+            return feed,rss(feed,start,end)
         except Exception as exc:
             print('::warning::',feed['name'],type(exc).__name__)
-            return None
+        host=urlsplit(feed['url']).hostname.removeprefix('www.')
+        if host!='news.google.com':
+            search='https://news.google.com/rss/search?'+urlencode(dict(q='site:'+host+' (bitcoin OR rates OR inflation OR monetary OR crypto OR employment OR GDP OR CPI)',hl='en-US',gl='US',ceid='US:en'))
+            alt=dict(feed,name=feed['name']+'（聚合转引）',tier='aggregate',url=search)
+            try:
+                return alt,rss(alt,start,end)
+            except Exception:
+                pass
+        return feed,None
     with ThreadPoolExecutor(8) as pool:
-        batches=list(pool.map(one,FEEDS))
-    ok=[f for f,b in zip(FEEDS,batches) if b is not None]
+        actual,batches=zip(*pool.map(one,FEEDS))
+    ok=[f for f,b in zip(actual,batches) if b is not None]
     if len(ok)<C['min_feeds'] or not set(C['required_tiers'])<={x['tier'] for x in ok}:
         raise RuntimeError('insufficient live feeds')
     items=[x for b in batches if b for x in b]
