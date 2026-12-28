@@ -1,6 +1,22 @@
 {
-  "updatedAt": "2026-12-28T12:40:47.435+08:00",
+  "updatedAt": "2026-12-28T19:06:11.582+08:00",
   "events": [
+    {
+      "source": "Cointelegraph",
+      "link": "https://cointelegraph.com/news/gopax-resumes-crypto-deposits-withdrawals-52-day",
+      "time": 1798452134000,
+      "kind": "媒体报道",
+      "reliability": 72,
+      "title": "GOPAX在停摆52天后部分恢复加密资产充提",
+      "label": "GOPAX部分恢复加密资产充提",
+      "summary": "GOPAX在停摆52天后部分恢复充提并恢复卖单。买单将分阶段恢复。",
+      "reason": "交易所停摆后恢复充提，缓解韩国市场资金与流动性受阻，但买单未恢复，影响有限。",
+      "bias": 0,
+      "score": 25,
+      "importance": 35,
+      "impact": 35,
+      "stamp": 1798455994026
+    },
     {
       "source": "The Block",
       "link": "https://www.theblock.co/news/ecosystems/2026-12-27-bitcoin-mining-difficulty-drops-5-9-making-2026-its-first-down-year-ever-457880",
@@ -1300,26 +1316,62 @@
       ]
     ]
   },
-  "assessmentAt": "2026-12-28T12:40:47.435000+08:00",
-  "lastAnalysis": "比特币挖矿难度下降5.9%并出现2026年首次年度下降，矿工收入此前创历史新低且更多矿工转向AI，指向算力收缩与供给端成本变化，但摘要未提供算力、矿工持仓等数据，传导强度仍待验证。",
+  "assessmentAt": "2026-12-28T19:06:11.582000+08:00",
+  "lastAnalysis": "GOPAX在停摆52天后部分恢复加密资产充提并恢复卖单，买单将分阶段恢复，对韩国市场资金与流动性受阻有缓解作用，但买单尚未恢复，影响有限，后续恢复进度仍待验证。",
   "screened": {
     "1ff8daeb054110d12d98232f8c94f13156c24089ebab5ce17c6b87a384b54ba4": 1798415400000,
+    "0dc5b7ef30e5532950ea2ba3160be7f300a7c032e6584b8190deab0879d95ffa": 1798446930000,
+    "6c7469d54b7b708ed5dea848a6d6a52bc5a67084a5d6fa62f2411775ea4cbc19": 1798444470000,
+    "f4afa3b96305f72122baa6ed7ad888bf532b359989397ad51eaf80735f8a51cc": 1798434530000,
+    "cc3753ed80a9e21378e1ca36801028a91df69cb9b2292c9e3194cd9a6e2237a6": 1798430665000,
+    "5ab1c6b448747010ef2c3853c9381448439fc6b848668a3cd6dc72dec6700993": 1798399800000,
+    "2d943d892834177235017c49e9bbe118f446b8bd5bac563844ab6ebcaf50a05e": 1798306200000,
+    "72416152ee5174bccdb6095915be75ced906674f73607a51aa408622333633a7": 1798288200000,
+    "20c49f1f99743ac115bbdd2eaedb31518668f74b1d2a811fedb91071e6732859": 1798454195000,
+    "a0bef12da82d64d2b3078db8d33fa89ad718f29a1882916d9600795854cb43ee": 1798452134000,
+    "2a6b5077808f397005d59529ea82689f1f0fd85d0e65f97c80f9980a0dc958ed": 1798451483000,
+    "4cdc27e51b98c03bc8e8178a9d93c54f96f0fdbe0a11b9d91d8f722935b6589e": 1798451158000,
+    "1fc1c6341cf7ddd733f8dbfc6eca7aadfb7e03f427e4006fe3755dccac4ce46f": 1798446825000,
+    "436f9151b3f9eb13a6f3bafcfbae0eab77e211842f74272b90fce1f766206695": 1798441302000,
+    "3fe04852acc87f605adf5894b8d7d1441192e21e19504048bbb6cc499fccbffd": 1798433419000,
     "b4aa3d765d57a2600a06251ca3002c3e05f7aed0aa9d51262f61e78481cc311f": 1798428504000,
     "6a727ac7e93d1c1b044585c842efb3d5226c349241a346d08128bdbbc17b2d7d": 1798422083000,
-    "006df0c7966d35838dd50a92cf7a49eb1170eafa08fbe659976b3d8456bb9473": 1798406435000,
     "36a3d9561afdd2716bfba3b81159f129017f0dbba826448f3f4d7bc94c5623d7": 1798397959000,
     "b9b6c3ea1c6b62aa94f515d81493340831fb969782243ae9717f54391b2601bd": 1798394400000,
-    "6e6d5f0a3c2a19cb90c12665f71ee93689550fc154fe8a7fca244b8aed1515df": 1798326300000
+    "6e6d5f0a3c2a19cb90c12665f71ee93689550fc154fe8a7fca244b8aed1515df": 1798326300000,
+    "a882f092ea2b12dd67cddd96808126ab10ea33ae525a9c0bec4ababca15d1daa": 1798383607000,
+    "596729b2a5dbfd049a348b0d3c8e7bf33c49015d74ba095f3a9299d4ce635601": 1798452644000,
+    "2b012e58f28f44bf0dda12f91fd7b1f98fbb50d0afb9e2d47f978436b15bf59e": 1798422400000,
+    "9f43d33382efe748a2695d68ae5d778873ef7be9c3811918ed7ef035b7b451dc": 1798421330000
   },
   "sourcesChecked": [
     "美联储",
     "美国SEC",
+    "美国劳工统计局（聚合转引）",
     "The Block",
     "Cointelegraph",
     "路透社",
+    "新华社（聚合转引）",
     "中国官媒聚合",
     "沙特官媒聚合",
-    "日本央行"
+    "日本央行",
+    "Glassnode（聚合转引）",
+    "欧洲央行",
+    "国际清算银行（聚合转引）",
+    "加拿大央行",
+    "英国央行（聚合转引）",
+    "美国商品期货交易委员会",
+    "CoinDesk",
+    "Decrypt",
+    "Bitcoin Magazine",
+    "白宫",
+    "众院议长（聚合转引）",
+    "众院民主党领导层（聚合转引）",
+    "国会",
+    "CBO"
   ],
-  "assessment": "比特币挖矿难度下降5.9%并出现2026年首次年度下降，矿工收入此前创历史新低且更多矿工转向AI，指向算力收缩与供给端成本变化，但摘要未提供算力、矿工持仓等数据，传导强度仍待验证。"
+  "assessment": "GOPAX在停摆52天后部分恢复加密资产充提并恢复卖单，买单将分阶段恢复，对韩国市场资金与流动性受阻有缓解作用，但买单尚未恢复，影响有限，后续恢复进度仍待验证。",
+  "assessmentTime": "2026-12-28T19:06:11.582000+08:00",
+  "rulesVersion": "7cc32347d5de",
+  "dateOnlySources": []
 }
