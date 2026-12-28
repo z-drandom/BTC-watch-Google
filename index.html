@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://fapi.binance.com wss://fstream.binance.com https://query1.finance.yahoo.com https://finnhub.io; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/ https://fapi.binance.com wss://fstream.binance.com https://query1.finance.yahoo.com https://finnhub.io; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BTC watch Google · 行情与新闻</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPGRlZnM+CiAgICA8Y2xpcFBhdGggaWQ9ImMiPgogICAgICA8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIzMiIvPgogICAgPC9jbGlwUGF0aD4KICA8L2RlZnM+CiAgPGcgY2xpcC1wYXRoPSJ1cmwoI2MpIj4KICAgIDxyZWN0IHg9IjAiIHk9IjAiIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0iI0VBNDMzNSIvPgogICAgPHJlY3QgeD0iMzIiIHk9IjAiIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0iIzQyODVGNCIvPgogICAgPHJlY3QgeD0iMCIgeT0iMzIiIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0iI0ZCQkMwNSIvPgogICAgPHJlY3QgeD0iMzIiIHk9IjMyIiB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIGZpbGw9IiMzNEE4NTMiLz4KICA8L2c+CiAgPGcgdHJhbnNmb3JtPSJyb3RhdGUoLTE0IDMyIDMyKSIgZmlsbD0iI2ZmZmZmZiI+CiAgICA8cmVjdCB4PSIxOS41IiB5PSI3LjUiICB3aWR0aD0iNS44IiBoZWlnaHQ9IjkuNSIgcng9IjEiLz4KICAgIDxyZWN0IHg9IjE5LjUiIHk9IjQ3IiAgIHdpZHRoPSI1LjgiIGhlaWdodD0iOS41IiByeD0iMSIvPgogICAgPHJlY3QgeD0iMzAiICAgeT0iNy41IiAgd2lkdGg9IjUuOCIgaGVpZ2h0PSI5LjUiIHJ4PSIxIi8+CiAgICA8cmVjdCB4PSIzMCIgICB5PSI0NyIgICB3aWR0aD0iNS44IiBoZWlnaHQ9IjkuNSIgcng9IjEiLz4KICAgIDxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iCiAgICAgIE0xOS41LDE2CiAgICAgIEgzNC41CiAgICAgIEM0MS42LDE2IDQ1LDE5LjYgNDUsMjQuNAogICAgICBDNDUsMjguMiA0MywzMC43IDM5LjYsMzEuOAogICAgICBDNDMuOSwzMi43IDQ3LDM1LjggNDcsNDAuNAogICAgICBDNDcsNDUuNiA0My4yLDQ4IDM2LjMsNDgKICAgICAgSDE5LjUKICAgICAgWgogICAgICBNMjUuMywyMC42CiAgICAgIFYyOQogICAgICBIMzMuNgogICAgICBDMzYuNywyOSAzOC4zLDI3LjYgMzguMywyNC44CiAgICAgIEMzOC4zLDIyIDM2LjcsMjAuNiAzMy42LDIwLjYKICAgICAgWgogICAgICBNMjUuMywzNQogICAgICBWNDMuNAogICAgICBIMzUuNgogICAgICBDMzguOSw0My40IDQwLjYsNDEuOSA0MC42LDM5LjIKICAgICAgQzQwLjYsMzYuNSAzOC45LDM1IDM1LjYsMzUKICAgICAgWiIvPgogIDwvZz4KPC9zdmc+">
@@ -813,7 +813,10 @@ button.note .brief{color:#cad3df;font-size:max(11px,.83em);line-height:1.24;over
 <p>12 个月后合约以 100 减联邦基金期货价格，表示交割月平均有效利率预期。变化按同合约回看 7 / 30 个自然日，休市向前取最多 3 日。美联储总资产只反映资产规模。</p>
 <label>隐藏线宽低于 <input id="threshold" type="number" min="0" max="3" step=".1" style="width:64px"> px 的新闻</label></dialog>
 <dialog id="audit"><div class="head"><b>新闻判断记录</b><button id="export">导出 CSV</button><button onclick="this.closest('dialog').close()">关闭 ×</button></div>
-<details><summary>固定评分标准 · v1</summary><p>总分为事件重要性 × 52% 加 BTC 影响 × 48%，再乘来源可信度。三项各 0–100 分。官方机构 100，指定财经来源 90，行业媒体 72，待复核 60。来源按域名识别，不能证明报道内容。</p><p>常规行业动态 12 / 8，ETF 资金 54 / 48，美国利率 76 / 72，政策决定 87 / 84，战争威胁 78 / 68，战争、全球疫情或灾难 94 / 88。传言限制在 45 / 35。自动规则判断可修订，人工分优先。方向与重要性分开。每 100 分对应 3 px，图中只保留 40 分以上的事件，4 小时及以上周期从 45 分起显示。按分数优先，每屏 0–10 条，标题重叠或重复时只留一条。</p></details>
+<p><a href="https://github.com/z-drandom/BTC-watch-Google/blob/main/US-Daily.md" target="_blank" rel="noopener noreferrer" style="color:#82caff">美国两党每日简报 ↗</a></p>
+<p id="aiBrief" style="font-size:13px;line-height:1.55;color:#c0d1df"></p>
+<details><summary>新消息复核规则</summary><p>新消息由 DeepSeek 对照来源摘要做两次判断，再综合筛选。方向冲突不收录，分项相差超过 25 分不收录。两次判断来自同一模型，不代表独立信源。初评从实际形成时间起算。</p></details>
+<details><summary>历史评分标准 · v1</summary><p>总分为事件重要性 × 52% 加 BTC 影响 × 48%，再乘来源可信度。三项各 0–100 分。官方机构 100，指定财经来源 90，行业媒体 72，待复核 60。来源按域名识别，不能证明报道内容。</p><p>常规行业动态 12 / 8，ETF 资金 54 / 48，美国利率 76 / 72，政策决定 87 / 84，战争威胁 78 / 68，战争、全球疫情或灾难 94 / 88。传言限制在 45 / 35。自动规则判断可修订，人工分优先。方向与重要性分开。每 100 分对应 3 px，图中只保留 40 分以上的事件，4 小时及以上周期从 45 分起显示。按分数优先，每屏 0–10 条，标题重叠或重复时只留一条。</p></details>
 <div class="head"><input type="search" id="search" placeholder="搜年份、标题、来源、理由"><select id="filter"><option value="">全部方向</option><option value="1">偏多</option><option value="-1">偏空</option><option value="0">待定</option><option value="edit">已修订</option></select><button id="prev">上一页</button><button id="next">下一页</button><span id="total"></span></div>
 <p id="sync"></p><div class="grid"><table><thead><tr><th>缩略新闻标题</th><th>方向</th><th>分数</th><th>5 分钟</th><th>1 小时</th><th>24 小时</th><th>7 天</th><th>时间 UTC+8 或来源日期</th><th>来源 ↗</th><th>可信</th><th>重要</th><th>影响</th><th>判断依据</th><th>报道标题</th></tr></thead><tbody id="records"></tbody></table></div></dialog>
 <dialog id="edit"><form id="rating"><div class="head"><b>修订判断</b><button type="button" onclick="this.closest('dialog').close()">取消 ×</button></div><p id="subject"></p><p>本页修订不会上传，刷新或切换模式前请导出 CSV。</p>
@@ -3258,7 +3261,15 @@ async function refreshFeed(){
  if(loadingFeed)return
  loadingFeed=true
  try{
-  const feed=await getJson('./news.json?v='+Math.floor(Date.now()/300000),12000)
+  let feed,backup=false
+  const suffix='news.json?v='+Math.floor(Date.now()/300000)
+  try{
+   feed=await getJson('https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/'+suffix,7500)
+   if(!Number.isFinite(Date.parse(feed.updatedAt))||!Array.isArray(feed.events))throw Error()
+  }catch{
+   backup=true
+   feed=await getJson('./'+suffix,8000)
+  }
   const stamp=Date.parse(feed.updatedAt)
   if(!Number.isFinite(stamp)||!Array.isArray(feed.events)||stamp<lastEdition)throw Error()
   if(stamp>lastEdition){
@@ -3270,7 +3281,8 @@ async function refreshFeed(){
    if(byId('audit').open)renderTable()
    fillStandalone()
   }
-  showFeedStatus('新闻 '+bulletinDate+' · '+ledger.size+' 条'+(Date.now()-stamp>18*3600000?' · 待更新':''))
+  byId('aiBrief').textContent=(feed.assessment?'DeepSeek · '+clock(stamp)+'　'+feed.assessment:'')
+  showFeedStatus((backup?'站内副本 ':'新闻 ')+bulletinDate+' · '+ledger.size+' 条'+(Date.now()-stamp>18*3600000?' · 待更新':''))
  }catch{
   showFeedStatus('新闻更新失败 · 保留 '+ledger.size+' 条')
  }finally{loadingFeed=false}
