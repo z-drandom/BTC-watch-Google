@@ -24,8 +24,12 @@ def fetch(name,start,end):
             fromDateTime=start.astimezone(NY).strftime('%Y-%m-%dT00:00:00Z'),
             api_key=os.environ.get('CONGRESS_API_KEY') or 'DEMO_KEY'))
         obj=json.loads(get('https://api.congress.gov/v3/bill?'+q))
-        if obj['pagination']['count']>len(obj['bills']):
-            print('::warning::Congress results limited to first 250')
+        for offset in range(250,min(1000,obj['pagination']['count']),250):
+            try:
+                page=json.loads(get('https://api.congress.gov/v3/bill?'+q+'&offset='+str(offset)))
+                obj['bills'].extend(page['bills'])
+            except Exception:
+                break
         for b in obj['bills']:
             t=b['type'].upper()
             if t not in TYPES or not b.get('latestAction'):
@@ -128,11 +132,15 @@ def render(end,items,missing):
 def run():
     end=datetime.now(CN)
     target=ROOT/'US-Daily.md'
-    if target.exists() and end.date().isoformat() in target.read_text().splitlines()[2]:
+    if target.exists() and end.date().isoformat() in target.read_text().splitlines()[2] and '核查不完整' not in target.read_text():
         return
     if end.hour<8:
         return
-    report=render(end,*collect_us(end))
+    items,missing=collect_us(end)
+    if target.exists() and end.date().isoformat() in target.read_text().splitlines()[2]:
+        if missing and any(n in target.read_text().split('。')[0] for n in missing) and not items:
+            return
+    report=render(end,items,missing)
     temp=target.with_suffix('.tmp')
     temp.write_text(report)
     temp.replace(target)

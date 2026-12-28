@@ -23,6 +23,12 @@ class Tests(unittest.TestCase):
         for k,v in [('quote','fake quote'),('impact',110),('bias',True),('title','资金增加80%'),('label','untranslated')]:
             self.assertFalse(f.valid(dict(R,**{k:v}),X))
 
+    def test_retry(self):
+        with patch.object(f,'ask',side_effect=[dict(rows=[R]),dict(rows=[dict(id=3,keep=False)])]) as mock:
+            result=f.rows('',[dict(id=0),dict(id=3)])
+            self.assertEqual(mock.call_args.args[1]['items'],[dict(id=3)])
+            self.assertFalse(result[3]['keep'])
+
     def test_missing(self):
         with patch.object(f,'ask',return_value={'rows':[]}):
             with self.assertRaises(ValueError):

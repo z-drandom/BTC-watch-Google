@@ -252,12 +252,19 @@ def ask(instruction, payload):
 
 def rows(prompt, items, **context):
     result={}
-    raw=ask(prompt,dict(items=items,**context))['rows']
-    for r in raw:
-        i=r['id']
-        if type(i)!=int or i in result or type(r.get('keep'))!=bool:
-            raise ValueError('malformed ids')
-        result[i]=r
+    for attempt in range(2):
+        pending={v['id']:v for v in items if v['id'] not in result}
+        if not pending:
+            break
+        task=prompt+' 只审核 items。recent 仅供去重。必须逐个返回以下所有 id，严禁改编号或省略拒绝项：'+str(list(pending))+'。根对象格式 {"rows":[{"id":0,"keep":false}]}。'
+        raw=ask(task,dict(items=list(pending.values()),**context))['rows']
+        if not isinstance(raw,list):
+            raise ValueError('invalid rows')
+        for r in raw:
+            i=r.get('id')
+            if type(i)!=int or i not in pending or i in result or type(r.get('keep'))!=bool:
+                raise ValueError('malformed ids')
+            result[i]=r
     if set(result)!={v['id'] for v in items}:
         raise ValueError('incomplete batch')
     return result
