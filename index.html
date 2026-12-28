@@ -349,10 +349,14 @@ option{background:#14202e;color:var(--text)}
 .pp{overflow:hidden;white-space:nowrap;min-width:0}
 .cw{touch-action:pan-y}
 #marks{position:absolute;inset:0 0 24px;pointer-events:none;z-index:10;overflow:hidden}
-#marks i{position:absolute;transform:translateX(-50%);opacity:.96;pointer-events:none}
-#marks i.up{background:#22d9a4;clip-path:polygon(50% 0,100% 100%,0 100%)}
-#marks i.down{background:#ff526d;clip-path:polygon(0 0,100% 0,50% 100%)}
-#marks i.neutral{background:#e9ba6e;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#marks i{position:absolute;transform:translateX(-50%);pointer-events:none;--mark:#ffca60}
+#marks i.up{--mark:#26f4a5}
+#marks i.down{--mark:#ff435e}
+#marks i::before{content:"";position:absolute;left:50%;transform:translateX(-50%);top:var(--stem-y);width:1.5px;height:var(--stem-h);background:var(--mark);opacity:.66}
+#marks i::after{content:"";position:absolute;inset:0;background:var(--mark);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#marks i.up::after{clip-path:polygon(50% 0,100% 100%,0 100%)}
+#marks i.down::after{clip-path:polygon(0 0,100% 0,50% 100%)}
+#marks i{filter:drop-shadow(0 1px 1px #050810) drop-shadow(0 -1px 1px #050810)}
 .snapshot{position:absolute;left:8px;bottom:30px;z-index:11;pointer-events:none}
 #feed{border-top:1px solid var(--border);padding-bottom:18px}
 #feedMeta,#strip p,#foot{padding:15px;color:var(--text2)}
@@ -453,7 +457,8 @@ dialog th{position:sticky;top:0;background:#243244;z-index:2}
 #strip svg{display:block;pointer-events:none;position:absolute;top:0;left:0}
 #strip path{opacity:.64;stroke-width:1.15}
 #strip path.lit{opacity:1;stroke-width:2}
-#marks i.lit{opacity:1;filter:brightness(1.35);transform:translateX(-50%) scale(1.22)}
+#marks i.lit::before{opacity:1;width:2px}
+#marks i.lit::after{transform:scale(1.2);background:white}
 .note{--accent:#e9c88c;--base:#25242a;position:absolute;display:flex;align-items:stretch;flex-direction:column;gap:5px;border-radius:7px;border:1px solid color-mix(in srgb,var(--accent) 24%,#203039);border-left:3px solid var(--accent);background:var(--base);color:#e8eef6;box-shadow:0 3px 9px #060a1226;cursor:pointer;padding:8px 10px;text-align:left;font-family:system-ui;transition:filter .12s}
 .note.bull{--accent:#66e2bc;--base:#132b2d}
 .note.bear{--accent:#ff8ba3;--base:#2a1e2a}
@@ -581,9 +586,13 @@ dialog th{position:sticky;top:0;background:#243244;z-index:2}
 button.note{gap:2px;padding:5px 8px;overflow:hidden;background:color-mix(in srgb,var(--accent) var(--tint),var(--base));border-left-color:color-mix(in srgb,var(--accent) var(--strength),#343e50)}
 button.note strong{font-weight:var(--weight);color:color-mix(in srgb,white var(--strength),#646e81)}
 button.note .brief,button.note span{opacity:var(--alpha)}
+button.note[data-tier="70"]{border-left-width:4px}
+button.note[data-tier="80"]{border-color:color-mix(in srgb,var(--accent) 67%,var(--base));border-left:5px solid var(--accent)}
+button.note[data-tier="90"]{border-color:var(--accent);border-left-width:6px;box-shadow:inset 0 0 0 1px var(--accent),0 0 9px color-mix(in srgb,var(--accent) 26%,transparent)}
+button.note[data-tier="90"] b{border-radius:3px;padding:0 4px;background:var(--accent);color:#101521;font-weight:900}
 button.note:hover .brief,button.note:focus-visible .brief{opacity:1}
 button.note strong{display:block;flex:none;white-space:nowrap;text-overflow:ellipsis;line-height:1.2}
-button.note .brief{color:#cad3df;font-size:max(11px,.83em);line-height:1.24;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:pretty}
+button.note .brief{color:#cad3df;font-size:var(--brief-size);line-height:1.24;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:pretty}
 @media(max-width:600px){button.note{padding:5px 6px}.cw .zoom-readout{font-size:9px}}
 </style></head>
 <body>
@@ -3126,7 +3135,7 @@ function noteMetrics(w){
  const gap=narrow?10:16,pad=narrow?6:12
  const card=Math.max(94,Math.min(Math.floor((w-2*pad-gap)/2),narrow?174:Math.min(254,Math.max(146,Math.floor(w*.115)))))
  const font=w>=1900?16:w>=1250?14:13
- const height=32+Math.ceil(font*1.2)+2*Math.ceil(Math.max(11,font*.83)*1.24)
+ const height=34+Math.ceil((font+2)*1.2)+2*Math.ceil(Math.max(11,font*.83)*1.24)
  return {gap,pad,card,height,font,start:narrow?17:21,step:height+(narrow?10:13)}
 }
 function visibleEvents(events,width,duration,minNewsScore){
@@ -3175,15 +3184,23 @@ function moveArrows(layer,visible){
  const p=panels[0]
  if(!p?.candleSeries||!p.chart)return
  const ts=p.chart.timeScale(),spacing=Math.abs(ts.logicalToCoordinate(1)-ts.logicalToCoordinate(0))||6
- const width=Math.min(24,Math.max(7,Math.round(spacing*.85)+2))
+ const width=Math.min(28,Math.max(13,Math.round(spacing*.9)+3))
  const h=Math.round(width*.75)
  visible.forEach(({item,k},i)=>{
   const el=layer.children[i],bar=p.candles[k]
   if(!el||!bar)return
   const below=item.bias>0
-  const y=p.candleSeries.priceToCoordinate(below?bar.low:bar.high)
-  el.hidden=y==null||y<0||y>layer.clientHeight
-  if(!el.hidden)Object.assign(el.style,{width:(item.bias?width:7)+'px',height:(item.bias?h:7)+'px',top:Math.round(below?y+4:y-4-(item.bias?h:7))+'px'})
+  const low=p.candleSeries.priceToCoordinate(bar.low)
+  const y=below?low:p.candleSeries.priceToCoordinate(bar.high)
+  const bottom=layer.clientHeight
+  el.hidden=low==null||y==null||y<0||y>bottom
+  if(el.hidden)return
+  const size=item.bias?h:10
+  const top=Math.round(below?y+4:y-4-size)
+  const stem=Math.ceil(below?top+size+2:low+3)
+  Object.assign(el.style,{width:(item.bias?width:10)+'px',height:size+'px',top:top+'px'})
+  el.style.setProperty('--stem-y',(stem-top)+'px')
+  el.style.setProperty('--stem-h',Math.max(0,bottom-stem)+'px')
  })
 }
 function paintNotes(layer,visible,w){
@@ -3206,9 +3223,12 @@ function paintNotes(layer,visible,w){
   const top=start+row*step
   const btn=node('button','')
   btn.className='note '+(item.bias>0?'bull':item.bias<0?'bear':'flat')
-  const strength=Math.max(0,Math.min(1,(item.score-25)/65))
-  const size=font-(item.score<40?2:item.score<60?1:0)
-  for(const [key,val] of Object.entries({weight:item.score>=70?800:item.score>=50?650:item.score>=40?550:450,tint:(strength*14)+'%',strength:(56+strength*44)+'%',alpha:.76+strength*.24}))btn.style.setProperty('--'+key,val)
+  const tier=[40,50,60,70,80,90].filter(n=>item.score>=n).length
+  const size=font+[-2,-1,-1,0,0,1,2][tier]
+  btn.setAttribute('data-tier',String([0,40,50,60,70,80,90][tier]))
+  btn.style.setProperty('--brief-size',Math.max(11,Math.min(size,font)*.83)+'px')
+  const styles={weight:[450,550,600,650,700,800,900][tier],tint:[0,3,5,7,11,19,29][tier]+'%',strength:[55,65,75,82,90,97,100][tier]+'%',alpha:[.76,.82,.87,.9,.95,1,1][tier]}
+  for(const [key,val] of Object.entries(styles))btn.style.setProperty('--'+key,val)
   const wire=document.createElementNS(svg.namespaceURI,'path')
   wire.setAttribute('d','M '+x+' 0 V 4 C '+x+' '+(start-6)+' '+center+' 7 '+center+' '+start+' V '+top)
   wire.setAttribute('stroke',item.bias>0?'#52d9b5':item.bias<0?'#f67b97':'#ddb56c')
