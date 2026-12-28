@@ -39,8 +39,17 @@ feeds = [
   {name = "沙特官媒聚合", tier = "state_sa", rel = 85, url = "https://news.google.com/rss/search?q=(site:spa.gov.sa+OR+site:arabnews.com)+(oil+OR+OPEC+OR+Fed+OR+dollar+OR+crypto+OR+bitcoin+OR+economy)&hl=en-US&gl=US&ceid=US:en"},
   {name = "日本央行", tier = "official", rel = 100, url = "https://www.boj.or.jp/en/rss/whatsnew.xml"},
   {name = "Glassnode", tier = "crypto", rel = 78, url = "https://insights.glassnode.com/rss/"},
+  {name = "欧洲央行", tier = "official", rel = 100, url = "https://www.ecb.europa.eu/rss/press.html"},
+  {name = "国际清算银行", tier = "official", rel = 100, url = "https://www.bis.org/doclist/press_releases.rss"},
+  {name = "加拿大央行", tier = "official", rel = 100, url = "https://www.bankofcanada.ca/content_type/press-releases/feed/"},
+  {name = "英国央行", tier = "official", rel = 100, url = "https://www.bankofengland.co.uk/rss/news"},
+  {name = "美国商品期货交易委员会", tier = "official", rel = 100, url = "https://www.cftc.gov/RSS/RSSGP/rssgp.xml"},
+  {name = "美国经济分析局", tier = "official", rel = 100, url = "https://www.bea.gov/news/rss.xml"},
+  {name = "CoinDesk", tier = "crypto", rel = 80, url = "https://www.coindesk.com/arc/outboundfeeds/rss/"},
+  {name = "Decrypt", tier = "crypto", rel = 72, url = "https://decrypt.co/feed"},
+  {name = "Bitcoin Magazine", tier = "crypto", rel = 72, url = "https://bitcoinmagazine.com/feed"},
 ]
-# 美国简报。保留至少 min_us 个来源。按站点使用专用解析器，删除行可停用，新增站点需开发解析器。
+# 美国简报与 BTC 共用下方 us_sources。BTC 只接收相关内容，日期不精确的材料仅作核对，不标在 K 线上。保留至少 min_us 个来源。按站点使用专用解析器，删除行可停用，新增站点需开发解析器。
 us_hours = 24
 min_us = 3
 [us_sources]
@@ -54,7 +63,7 @@ min_us = 3
 # up/down 与模型方向相反则拦截。正则用单引号，无需双写反斜线。
 [filters]
 direct = '\b(bitcoin|btc|coinbase|binance|stablecoins?|tether|usdt|circle|usdc|strategy inc|saylor|glassnode|crypto(?:currency)?|deribit|digital assets?)\b|比特币|稳定币|币安|加密货币'
-macro = '\b(federal reserve|fed|fomc|bank of japan|boj|ecb|pboc|tariffs?|monetary policy|Japanese Government Bonds|interest rates?|inflation|cpi|pce|ppi|payrolls?|treasury yields?|unemployment|fedwatch|dxy|nasdaq|crude oil|opec|hormuz|airstrikes?|ceasefire|pandemic|earthquake|tsunami|outbreak|quantum computing)\b|美联储|日央行|日本央行|关税|通胀|降息|加息|空袭|地震|疫情|霍尔木兹'
+macro = '\b(federal reserve|fed|fomc|bank of japan|boj|ecb|pboc|tariffs?|monetary policy|Japanese Government Bonds|interest rates?|inflation|cpi|pce|ppi|payrolls?|treasury yields?|unemployment|fedwatch|dxy|nasdaq|crude oil|opec|hormuz|airstrikes?|ceasefire|pandemic|earthquake|tsunami|outbreak|quantum computing|debt (?:limit|ceiling)|government shutdown|budget deficit|treasury issuance|public debt|digital asset[s]?|payment stablecoins?|crypto market structure|strategic bitcoin reserve|CFTC|European Central Bank|Bank of England|Bank of Canada|policy rate|bank rate|gross domestic product|personal consumption expenditures|liquidity facilities)\b|美联储|日央行|日本央行|关税|通胀|降息|加息|空袭|地震|疫情|霍尔木兹'
 noise = 'price prediction|year in review|weekly roundup|what happened in crypto|sponsored|press release distribution|年度回顾|价格预测|今日币圈'
 up = '\b(rate cuts?|cuts rates|net inflows?|ceasefire)\b|降息|净流入|停火'
 down = '\b(rate hikes?|raises rates|net outflows?|hack(?:s|ed)?|stolen|airstrikes?|bankruptcy)\b|加息|净流出|被盗|空袭'
@@ -71,18 +80,19 @@ system = '''
 initial = '''
 筛选对BTC有明确传导路径的新增事实。排除单纯行情、预测、回顾、旧闻、广告、泛政治及地方新闻。
 优先利率预期、资金流、机构真实买卖、链上供需、监管与交易所安全。冲突灾难需有具体供应、金融或风险偏好证据。
+美国政策要区分党派主张、提案、表决和已生效措施。date_only 仅供核对，禁止作为独立事件或据此补入时间与数字。聚合转引只代表报道时间。
 同一事件只留最可靠一条。与recent对照，除非有实质变化或更正，不重复。缺关键事实、标题与摘要矛盾则跳过。
 逐条返回 rows 数组。拒绝用 {"id":0,"keep":false}。通过示例
 {"id":1,"keep":true,"quote":"原文连续片段","title":"完整中文事实句","label":"具体短标题","summary":"中文事实摘要","reason":"解释对BTC的具体路径及不确定性","bias":0,"importance":45,"impact":35}。
-quote须逐字包含关键事实。title不超过55字，label约8至12字，summary用两句合计约24至30字，前半句交代主体和变化，reason不超过90字。
+quote须逐字包含关键事实。title不超过55字，label建议12至15字，最多18字符，先写主体和具体动作，再写关键数字或结果，保留拟议、已通过、否认等状态，能短则短。禁止只写“风险升温”“政策利好”等空泛判断，不照抄发言套话，不得为凑字删单位或补数字，summary用两句合计约24至30字，前半句交代主体和变化，reason不超过90字。
 bias为整数-1、0、1，方向不明用0。importance衡量事件规模，impact衡量BTC直接影响，均取绝对整数0至100。
 0–39间接或局部，40–69行业或宏观传导明确，70–89系统性或直接资金冲击，90–100仅极端确认事件。不得按批次排名打分。'''
 
 review = '''
-以独立审稿人身份主动寻找反证，重新判断事实、时间、方向、规模，证据不足拒绝。'''
+以独立审稿人身份核查label单独阅读能否看懂事件，纠正含糊标题。主动寻找反证，重新判断事实、时间、方向、规模，证据不足拒绝。'''
 
 final = '''
-终审。核对中文与原文的数字、单位、主体、确定程度及传导依据。不支持、重复、纯价格、夸张的一律删除。
+终审。核对label、中文与原文的数字、单位、主体、确定程度及传导依据。不支持、重复、纯价格、夸张的一律删除。
 对照历史及本批同一事实只保留一条。按BTC影响选至多{limit}条，只用所选事实写一句中文综合研判，点出反向证据或待验证因素。
 只返回 {"ids":[0],"view":"中文研判"}，可空选。'''
 
