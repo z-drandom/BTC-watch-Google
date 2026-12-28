@@ -299,17 +299,30 @@ def synthesis(pairs, recent):
     if not pairs:
         return [],'本次未筛出通过双重复核的新增事件。'
     items=[dict(id=i,original=x['title'],excerpt=x['excerpt'],title=e['title'],label=e['label'],summary=e['summary'],reason=e['reason'],direction=e['bias']) for i,(e,x) in enumerate(pairs)]
-    result=ask(P['final'].replace('{limit}',str(C['max_publish'])),dict(items=items,recent=recent))
-    ids=result['ids']
-    if not isinstance(ids,list) or len(ids)>C['max_publish'] or any(type(i)!=int or not 0<=i<len(items) for i in ids) or len(ids)!=len(set(ids)):
-        raise ValueError('invalid review')
-    kept=[pairs[i][0] for i in ids]
+    failures=(ValueError,TypeError,KeyError,RuntimeError)
+    try:
+        result=ask(P['final'].replace('{limit}',str(C['max_publish'])),dict(items=items,recent=recent))
+        ids=result['ids']
+        if not isinstance(ids,list) or len(ids)>C['max_publish'] or any(type(i)!=int or not 0<=i<len(items) for i in ids) or len(ids)!=len(set(ids)):
+            raise ValueError('invalid review')
+        kept=[pairs[i][0] for i in ids]
+    except failures as exc:
+        print('终审不可用，仅保留双审结果',type(exc).__name__)
+        kept=sorted((e for e,_ in pairs),key=lambda e:e['score'],reverse=True)[:C['max_publish']]
+        return kept,'本期仅通过双审，终审暂不可用，暂无综合研判。'
     if not kept:
         return [],'本次终审未确认重要新增。'
-    if not zh(result.get('view'),180,' '.join(x['title']+x['summary'] for x in kept)):
-        raise ValueError('unsupported conclusion')
-    return kept,result['view']
-
+    facts=[dict(title=e['title'],summary=e['summary']) for e in kept]
+    raw=' '.join(e['title']+' '+e['summary'] for e in kept)
+    if zh(result.get('view'),180,raw):
+        return kept,result['view']
+    try:
+        retry=ask(P['final'].replace('{limit}',str(len(facts)))+' 只重写view，不改变选定事件。只用中文短句，不引用数字，不超过一百字。',facts)
+        if zh(retry.get('view'),180,raw):
+            return kept,retry['view']
+    except failures as exc:
+        print('研判重试失败',type(exc).__name__)
+    return kept,'已保留通过终审的新闻，综合研判未通过校验。'
 
 
 def official_btc(name, start, end):
@@ -430,8 +443,15 @@ def run():
         batch=pending[i:i+C['batch']]
         pairs.extend(review(batch,recent))
         checked.update({fingerprint(x):x['time'] for x in batch})
-    events,view=synthesis(pairs,recent)
-    report(f'BTC 送审 {len(pending)} · 双审通过 {len(pairs)} · 终审入选 {len(events)}')
+    unique={(day(e['time']),e['title']) for e in old}
+    distinct=[]
+    for e,x in pairs:
+        k=day(e['time']),e['title']
+        if k not in unique:
+            distinct.append((e,x))
+            unique.add(k)
+    events,view=synthesis(distinct,recent)
+    report(f'BTC 送审 {len(pending)} · 双审通过 {len(pairs)} · 保留 {len(events)}')
     keys={(day(x['time']),x['title']) for x in old}
     for x in events:
         key=day(x['time']),x['title']
@@ -439,11 +459,15 @@ def run():
             raise ValueError('duplicate final')
         keys.add(key)
     macro=macro_update(feed['macro'],end)
+    if pending:
+        feed['assessmentTime']=datetime.fromtimestamp(end/1000,CN).isoformat()
+    elif 'assessmentTime' not in feed:
+        feed['assessmentTime']=feed['updatedAt']
     if events:
         feed['assessmentAt']=datetime.fromtimestamp(end/1000,CN).isoformat()
         feed['lastAnalysis']=view
     feed.update(events=sorted(old+events,key=lambda e:e['time'],reverse=True),
-                rulesVersion=VERSION,macro=macro,dateOnlySources=DATE_ONLY,screened=checked,sourcesChecked=sources,assessment=view,
+                rulesVersion=VERSION,macro=macro,dateOnlySources=DATE_ONLY,screened=checked,sourcesChecked=sources,assessment=(view if pending else feed.get('assessment','本轮无新增候选。')),
                 updatedAt=datetime.fromtimestamp(end/1000,CN).isoformat(timespec='milliseconds'))
     tmp=NEWS_JSON.with_suffix('.tmp')
     tmp.write_text(json.dumps(feed,ensure_ascii=False,indent=2,allow_nan=False)+'\n')

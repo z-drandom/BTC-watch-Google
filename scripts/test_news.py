@@ -123,3 +123,24 @@ class Tests(unittest.TestCase):
     def test_label_length(self):
         self.assertTrue(f.valid(dict(R,label='美国众议院拟表决稳定币法案'),X))
         self.assertFalse(f.valid(dict(R,label='字'*19),X))
+
+    def test_retry_only_view(self):
+        with patch.object(f,'ask',side_effect=[{'ids':[0],'view':'编造99%'},{'view':'有买盘，持续性待确认'}]) as m:
+            events,view=f.synthesis([(R,X)],[])
+            self.assertEqual((events,view,m.call_count),([R],'有买盘，持续性待确认',2))
+
+    def test_rejected_stays_rejected(self):
+        with patch.object(f,'ask',return_value={'ids':[]}) as m:
+            self.assertEqual(f.synthesis([(R,X)],[])[0],[])
+            self.assertEqual(m.call_count,1)
+
+    def test_partial_survives(self):
+        with patch.object(f,'ask',side_effect=[{'ids':[1],'view':'编造99%'},RuntimeError()]):
+            self.assertEqual(f.synthesis([(dict(R,id=1),X),(R,X)],[])[0],[R])
+        with patch.object(f,'ask',side_effect=RuntimeError()):
+            self.assertEqual(f.synthesis([(dict(R,score=54),X)],[])[0][0]['score'],54)
+
+    def test_quiet(self):
+        with patch.object(f,'ask') as m:
+            f.synthesis([],[])
+            m.assert_not_called()
