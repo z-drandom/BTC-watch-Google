@@ -573,7 +573,13 @@ dialog th{position:sticky;top:0;background:#243244;z-index:2}
 }
 @media(min-width:1451px) and (max-width:1640px){.news #grid .pp{flex-basis:340px}}
 </style>
-</head>
+<style>
+.cw .zoom-readout{position:absolute;bottom:29px;left:6px;z-index:10;pointer-events:none;user-select:none;color:#adc0d3;background:#10161fba;border-radius:3px;font:10px/14px system-ui;font-variant-numeric:tabular-nums;padding:0 4px}
+button.note{gap:2px;padding:5px 8px;overflow:hidden}
+button.note strong{display:block;flex:none;white-space:nowrap;text-overflow:ellipsis;line-height:1.2}
+button.note .brief{color:#cad3df;font-size:max(11px,.83em);line-height:1.24;overflow-wrap:anywhere;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:pretty}
+@media(max-width:600px){button.note{padding:5px 6px}.cw .zoom-readout{font-size:9px}}
+</style></head>
 <body>
 
 
@@ -1662,6 +1668,13 @@ async function loadPanel(pi){
     const sl=document.createElement('div');sl.className='sync-line';sl.id=`sl-${pi}`;cw.appendChild(sl);
     const tl=document.createElement('div');tl.className='tlab';tl.id=`tlab-${pi}`;cw.appendChild(tl);
     const pl=document.createElement('div');pl.className='plab';pl.id=`plab-${pi}`;cw.appendChild(pl);
+    const zoomReadout=document.createElement('span');
+    zoomReadout.className='zoom-readout';zoomReadout.textContent='100%';
+    cw.appendChild(zoomReadout);
+    p.updateZoom=range=>{
+      const span=range&&range.to-range.from;
+      if(span>0&&p.baseSpan>0)zoomReadout.textContent=Math.max(1,Math.round(100*p.baseSpan/span))+'%';
+    };
     p.chart=LightweightCharts.createChart(mainDiv,{
       width:W,height:H,
       layout:{background:{type:'Solid',color:'#10161f'},fontSize:10,textColor:'#8596aa'},
@@ -1676,6 +1689,7 @@ async function loadPanel(pi){
     p.candleSeries.setData(candles);axis(p);
     resetPanelView(pi);
     p.chart.timeScale().subscribeVisibleLogicalRangeChange(range=>{
+      p.updateZoom(range);
       schedVPVR(pi);
       scheduleMarkers();syncOverlayAxes(pi,range);if(range&&range.from<20)loadMoreHistory(pi);
       if(syncLock&&!_syncApplying&&syncActivePi===pi){
@@ -1898,6 +1912,18 @@ function resetPanelView(pi){
     const first=p.candles.findIndex(c=>c.time>start)
     ts.setVisibleLogicalRange({from:Math.max(0,first),to:last+4})
   }else ts.setVisibleLogicalRange({from:Math.max(0,last-visN),to:last+Math.min(12,Math.ceil(visN*.04))});
+  const active=p.chart, token=p.zoomReset={};
+  p.baseSpan=0;
+  const mark=cw?.querySelector('.zoom-readout');
+  if(mark)mark.textContent='100%';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if(p.chart!==active||token!==p.zoomReset||!mark?.isConnected)return;
+    const current=ts.getVisibleLogicalRange();
+    if(current&&current.to>current.from){
+      p.baseSpan=current.to-current.from;
+      p.updateZoom(current);
+    }
+  }));
   schedVPVR(pi);
 }
 
@@ -3090,7 +3116,7 @@ function noteMetrics(w){
  const gap=narrow?10:16,pad=narrow?6:12
  const card=Math.max(94,Math.min(Math.floor((w-2*pad-gap)/2),narrow?174:Math.min(254,Math.max(146,Math.floor(w*.115)))))
  const font=w>=1900?16:w>=1250?14:13
- const height=2*Math.ceil(font*1.35)+(narrow?38:41)
+ const height=32+Math.ceil(font*1.2)+2*Math.ceil(Math.max(11,font*.83)*1.24)
  return {gap,pad,card,height,font,start:narrow?17:21,step:height+(narrow?10:13)}
 }
 function visibleEvents(events,width,duration,minPx){
@@ -3159,9 +3185,11 @@ function paintNotes(layer,visible,w){
   Object.assign(btn.style,{left:(center-card/2)+'px',width:card+'px',height:height+'px',top:top+'px',fontSize:font+'px'})
   const meta=node('span','')
   meta.append(node('b',(item.bias>0?'▲ ':item.bias<0?'▼ ':'◆ ')+item.score),node('time',eventStamp(item)))
-  btn.append(meta,node('strong',item.label))
-  btn.title=item.title
-  btn.setAttribute('aria-label',eventStamp(item)+' '+dir(item.bias)+' '+item.score+' 分 '+item.label)
+  const brief=node('small',item.summary===item.label?item.title:item.summary)
+  brief.className='brief'
+  btn.append(meta,node('strong',item.label),brief)
+  btn.title=item.title+' · '+item.summary
+  btn.setAttribute('aria-label',eventStamp(item)+' '+dir(item.bias)+' '+item.score+' 分 '+item.label+' '+item.summary)
   btn.onclick=()=>story(item)
   const emphasize=on=>{line.classList.toggle('lit',on);wire.classList.toggle('lit',on)}
   btn.onpointerenter=btn.onfocus=()=>emphasize(true)
