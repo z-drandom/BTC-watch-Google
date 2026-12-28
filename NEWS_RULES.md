@@ -5,7 +5,7 @@
 ## 怎样验证
 
 1. 修改 verify_tag（例如改成 CHECK-02）及实际规则，提交到 main。打开 Actions → Daily News & Equities Update。规则文件提交自动跑离线检查，不发布数据。
-2. 点 Run workflow，勾选 verify_only。检查 Summary 中的版本、门槛和 DeepSeek 实际返回的标记。此模式调用一次模型（失败可重试），不改新闻。标记证明请求往返，不能保证模型理解所有语义。
+2. 点 Run workflow，勾选 verify_only。检查 Summary 中的版本、门槛和 DeepSeek 实际返回的标记。此模式联网检查来源并调用两次模型（失败可重试），不改新闻。标记证明请求往返，不能保证模型理解所有语义。
 3. 不勾选则正常更新。对照 Summary、news.json 的 rulesVersion 与 US-Daily.md 页尾版本。改规则会重筛窗口内未发布内容，保留已发布历史。无候选时不调用对应阶段。检查日志中各阶段请求摘要与送审结果，抽查原文确认语义。异常时检查失败步骤，修正规则或恢复上个版本。
 
 ## 可编辑设置
@@ -26,7 +26,7 @@ component_min = 20 # 两项均须达标
 min_score = 15 # 加权后最低分
 max_delta = 25
 max_publish = 5 # 终审上限，允许 0 条通过
-# RSS/Atom 每行一个，rel 为可靠度 0–100。只接收同站及其子域链接。
+# RSS/Atom 每行一个，rel 为可靠度 0–100。只接收同站及其子域链接。直连失效时用 Google News 限定原域检索，转引单独标注并限制可靠度。
 feeds = [
   {name = "美联储", tier = "official", rel = 100, url = "https://www.federalreserve.gov/feeds/press_all.xml"},
   {name = "美国SEC", tier = "official", rel = 100, url = "https://www.sec.gov/news/pressreleases.rss"},
@@ -84,8 +84,8 @@ initial = '''
 同一事件只留最可靠一条。与recent对照，除非有实质变化或更正，不重复。缺关键事实、标题与摘要矛盾则跳过。
 逐条返回 rows 数组。拒绝用 {"id":0,"keep":false}。通过示例
 {"id":1,"keep":true,"quote":"原文连续片段","title":"完整中文事实句","label":"具体短标题","summary":"中文事实摘要","reason":"解释对BTC的具体路径及不确定性","bias":0,"importance":45,"impact":35}。
-quote须逐字包含关键事实。title不超过55字，label建议12至15字，最多18字符，先写主体和具体动作，再写关键数字或结果，保留拟议、已通过、否认等状态，能短则短。禁止只写“风险升温”“政策利好”等空泛判断，不照抄发言套话，不得为凑字删单位或补数字，summary用两句合计约24至30字，前半句交代主体和变化，reason不超过90字。
-bias为整数-1、0、1，方向不明用0。importance衡量事件规模，impact衡量BTC直接影响，均取绝对整数0至100。
+quote须逐字包含关键事实。title不超过55字，label建议12至15字，最多18字符，先写主体和具体动作，再写关键数字或结果，保留拟议、已通过、否认等状态，不要省略影响理解的主体。禁止只写“风险升温”“政策利好”等空泛判断，不照抄发言套话，不得为凑字删单位或补数字，summary用两句合计约24至30字，前半句交代主体和变化，reason不超过90字。
+label必须写成陈述句，包含主体、动词、对象。示例：House committee proposes Bitcoin reserve bill → 美众院委员会提出比特币储备法案。不要写“比特币储备法案提案”。不得套用例句中的事实。\nbias为整数-1、0、1，方向不明用0。importance衡量事件规模，impact衡量BTC直接影响，均取绝对整数0至100。
 0–39间接或局部，40–69行业或宏观传导明确，70–89系统性或直接资金冲击，90–100仅极端确认事件。不得按批次排名打分。'''
 
 review = '''
