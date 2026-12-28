@@ -3292,15 +3292,11 @@ async function refreshFeed(fresh=false){
  if(loadingFeed)return
  loadingFeed=true
  try{
-  let feed,backup=false
   const suffix='news.json?v='+(fresh?Date.now():Math.floor(Date.now()/300000))
-  try{
-   feed=await getJson('https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/'+suffix,7500)
-   if(!Number.isFinite(Date.parse(feed.updatedAt))||!Array.isArray(feed.events))throw Error()
-  }catch{
-   backup=true
-   feed=await getJson('./'+suffix,8000)
-  }
+  const sources=['./'+suffix,'https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/'+suffix]
+  const results=await Promise.allSettled(sources.map(src=>getJson(src,7500)))
+  const feed=results.map(r=>r.value).filter(x=>Array.isArray(x?.events)&&Number.isFinite(Date.parse(x.updatedAt))).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt))[0]
+  if(!feed)throw Error('新闻源不可用')
   const stamp=Date.parse(feed.updatedAt)
   if(!Number.isFinite(stamp)||!Array.isArray(feed.events)||stamp<lastEdition)throw Error()
   if(stamp>lastEdition){
@@ -3313,7 +3309,7 @@ async function refreshFeed(fresh=false){
    fillStandalone()
   }
   byId('aiBrief').textContent=(feed.assessment?'DeepSeek · '+clock(Date.parse(feed.assessmentTime||feed.updatedAt))+'　'+feed.assessment:'')
-  showFeedStatus((backup?'站内副本 ':'新闻 ')+bulletinDate+' · '+ledger.size+' 条'+(Date.now()-stamp>18*3600000?' · 待更新':''))
+  showFeedStatus('新闻 '+bulletinDate+' · '+ledger.size+' 条'+(Date.now()-stamp>18*3600000?' · 待更新':''))
  }catch{
   showFeedStatus('新闻更新失败 · 保留 '+ledger.size+' 条')
  }finally{loadingFeed=false}
