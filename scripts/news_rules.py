@@ -57,11 +57,20 @@ def report(line):
 
 if __name__=='__main__':
     import sys
-    report(f"规则版本 {VERSION} · BTC {len(C['feeds'])} 源 / {C['window_hours']} 小时 · 美国 {len(C['us_sources'])} 源 / {C['us_hours']} 小时")
+    report(f"规则版本 {VERSION} · BTC {len(C['feeds'])+len(C['us_sources'])} 源 / {C['window_hours']} 小时 · 美国 {len(C['us_sources'])} 源 / {C['us_hours']} 小时")
     report(f"最低分 {C['min_score']} · 规模权重 {C['importance_weight']}% · 单项底线 {C['component_min']} · 允许分差 {C['max_delta']} · 每批 {C['batch']} · 最多发布 {C['max_publish']}")
     if '--live' in sys.argv:
-        from fetch_news import ask, RUBRIC
+        from fetch_news import ask, RUBRIC, collect, now
+        collect(now())
         tag=C['verify_tag']
         result=ask('只做离线样例核验，按附带初评规则判断纯行情标题。只返回 JSON 对象，tag 原样返回输入的 tag，keep 为布尔值。\n'+RUBRIC.split('逐条返回')[0],dict(tag=tag,title='BTC price rises 2%'))
         require(result.get('tag')==tag and result.get('keep') is False,'DeepSeek 样例应排除纯行情或核对验证标记')
+        from fetch_news import rows
+        probe=rows(RUBRIC,[dict(id=0,source='模拟测试',title='House committee proposes Bitcoin reserve bill',excerpt='The House committee proposed a Bitcoin reserve bill. No vote has taken place.',date='2026-12-28')],recent=[])[0]
+        label=probe.get('label','')
+        if probe['keep']:
+            require(0<len(label)<=18 and re.search('[一-龥]',label) and not re.search(r'[<>#\\[\\]\\n]',label),'label')
+            report('DeepSeek 虚构测试标题（不发布） · '+label)
+        else:
+            report('模型拒绝模拟提案，未生成标题')
         report('DeepSeek 回传 '+tag+' · 已拒绝纯行情样例 · 未发布')

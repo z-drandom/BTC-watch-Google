@@ -10,7 +10,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from urllib.parse import urlsplit, parse_qsl, urlencode
+from urllib.parse import urljoin, urlsplit, parse_qsl, urlencode
 import csv, hashlib, math
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
@@ -263,11 +263,14 @@ def valid(r,x):
 
 def review(batch,recent):
     payload=[dict(id=i,source=x['source'],title=x['title'],excerpt=x['excerpt'],date=day(x['time'])) for i,x in enumerate(batch)]
-    first=rows(RUBRIC,payload,recent=recent)
+    context=dict(recent=recent)
+    if DATE_ONLY:
+        context['date_only']=[{k:v for k,v in r.items() if k!='link'} for r in DATE_ONLY]
+    first=rows(RUBRIC,payload,**context)
     accepted=[v for v in payload if valid(first[v['id']],batch[v['id']])]
     if not accepted:
         return []
-    second=rows(P['review']+'\n'+RUBRIC,accepted,recent=recent)
+    second=rows(P['review']+'\n'+RUBRIC,accepted,**context)
     result=[]
     for item in accepted:
         i=item['id']
@@ -295,7 +298,7 @@ def day(t):
 def synthesis(pairs, recent):
     if not pairs:
         return [],'本次未筛出通过双重复核的新增事件。'
-    items=[dict(id=i,original=x['title'],excerpt=x['excerpt'],title=e['title'],summary=e['summary'],reason=e['reason'],direction=e['bias']) for i,(e,x) in enumerate(pairs)]
+    items=[dict(id=i,original=x['title'],excerpt=x['excerpt'],title=e['title'],label=e['label'],summary=e['summary'],reason=e['reason'],direction=e['bias']) for i,(e,x) in enumerate(pairs)]
     result=ask(P['final'].replace('{limit}',str(C['max_publish'])),dict(items=items,recent=recent))
     ids=result['ids']
     if not isinstance(ids,list) or len(ids)>C['max_publish'] or any(type(i)!=int or not 0<=i<len(items) for i in ids) or len(ids)!=len(set(ids)):
@@ -308,7 +311,59 @@ def synthesis(pairs, recent):
     return kept,result['view']
 
 
+
+def official_btc(name, start, end):
+    from us_daily import fetch
+    base=C['us_sources'][name]
+    host=urlsplit(base).hostname.removeprefix('www.')
+    a,b=[datetime.fromtimestamp(t/1000,NY) for t in (start,end)]
+    raw=list(fetch(name,a,b))
+    if not raw and name!='国会':
+        raise ValueError('empty source')
+    events,notes=[],[]
+    for link,title,d,body in raw:
+        link=url(urljoin(base,link)) if link else ''
+        if not link or urlsplit(link).hostname.removeprefix('www.')!=host or not d:
+            continue
+        title,body=clean(title)[:220],clean(body)[:400]
+        text=title+' '+body
+        if not title or NOISE.search(title) or not (DIRECT.search(text) or MACRO.search(text)):
+            continue
+        if len(d)==10:
+            if a.date().isoformat()<d<=b.date().isoformat():
+                notes.append(dict(source=name,date=d,title=title,excerpt=body[:160],link=link))
+            continue
+        try:
+            t=timestamp(d)
+        except (TypeError,ValueError,OverflowError):
+            continue
+        if start<=t<=end:
+            events.append(dict(source=name,link=link,time=t,kind='官方发布',title=title,excerpt=body,reliability=100))
+    return events,notes
+
+def us_btc(name,start,end):
+    try:
+        events,notes=official_btc(name,start,end)
+        status='直连'
+    except Exception as e:
+        status='直连失败 '+type(e).__name__
+        events,notes=[],[]
+    # A dated secondary report can be marked only at its own publication time.
+    if status!='直连' or notes:
+        site=urlsplit(C['us_sources'][name]).hostname.removeprefix('www.')
+        search='https://news.google.com/rss/search?'+urlencode(dict(q='site:'+site+' (bitcoin OR stablecoin OR crypto OR "debt ceiling" OR tariffs OR "government shutdown")',hl='en-US',gl='US',ceid='US:en'))
+        try:
+            events.extend(rss(dict(name=name+'（聚合转引）',url=search,tier='finance',rel=60),start,end))
+            status+=' / 聚合可读'
+        except Exception:
+            status+=' / 聚合无可用数据'
+    return name,status,events,notes
+
+DATE_ONLY=[]
+
 def collect(end):
+    DATE_ONLY.clear()
+
     start=end-LOOKBACK_HOURS*3600000
     def one(feed):
         try:
@@ -321,7 +376,20 @@ def collect(end):
     ok=[f for f,b in zip(FEEDS,batches) if b is not None]
     if len(ok)<C['min_feeds'] or not set(C['required_tiers'])<={x['tier'] for x in ok}:
         raise RuntimeError('insufficient live feeds')
-    return [x for b in batches if b for x in b],[f['name'] for f in ok]
+    items=[x for b in batches if b for x in b]
+    sources=[f['name'] for f in ok]
+    report('RSS 可读 '+str(len(ok))+'/'+str(len(FEEDS))+' · '+'、'.join(sources))
+    with ThreadPoolExecutor(5) as pool:
+        for name,status,events,notes in pool.map(lambda n:us_btc(n,start,end),C['us_sources']):
+            report(f'{name} · {status} · 候选 {len(events)} · 仅日期 {len(notes)}')
+            if status.startswith('直连失败'):
+                if '聚合可读' in status:
+                    sources.append(name+'（聚合转引）')
+            else:
+                sources.append(name)
+            items.extend(events)
+            DATE_ONLY.extend(notes[:3])
+    return items,sources
 
 
 def fingerprint(x):
@@ -367,7 +435,7 @@ def run():
         feed['assessmentAt']=datetime.fromtimestamp(end/1000,CN).isoformat()
         feed['lastAnalysis']=view
     feed.update(events=sorted(old+events,key=lambda e:e['time'],reverse=True),
-                rulesVersion=VERSION,macro=macro,screened=checked,sourcesChecked=sources,assessment=view,
+                rulesVersion=VERSION,macro=macro,dateOnlySources=DATE_ONLY,screened=checked,sourcesChecked=sources,assessment=view,
                 updatedAt=datetime.fromtimestamp(end/1000,CN).isoformat(timespec='milliseconds'))
     tmp=NEWS_JSON.with_suffix('.tmp')
     tmp.write_text(json.dumps(feed,ensure_ascii=False,indent=2,allow_nan=False)+'\n')

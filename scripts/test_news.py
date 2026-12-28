@@ -106,3 +106,20 @@ class Tests(unittest.TestCase):
         item=dict(title='A bill proposed',source='国会',body='House bill',date='2026-01-01',link='https://www.congress.gov/')
         with patch.object(us,'ask',return_value=dict(lead='议案待审',risk='关注表决',rows=[dict(id=0,quote='bill proposed',fact='议员提出法案。')])):
             self.assertIn('议员提出法案。',us.render(f.datetime.now(f.CN),[item],[]))
+
+    def test_us_to_btc(self):
+        end=f.timestamp('2026-12-28T20:00:00Z')
+        for name,base in us.SITES.items():
+            raw=[(base+'a','Bitcoin bill','2026-12-28T16:00:00Z',''),
+                 (base+'b','Bitcoin vote','2026-12-27',''),
+                 (base+'c','Local parade','2026-12-28T15:00:00Z',''),
+                 (base+'d','Bitcoin future','2026-12-29T15:00:00Z','')]
+            with patch.object(us,'fetch',return_value=raw),patch.object(f,'DIRECT',re.compile('Bitcoin')),patch.object(f,'MACRO',re.compile('FOMC')),patch.object(f,'NOISE',re.compile('spam')):
+                events,notes=f.official_btc(name,end-48*3600000,end)
+                self.assertEqual([e['title'] for e in events],['Bitcoin bill'])
+                self.assertEqual([e['title'] for e in notes],['Bitcoin vote'])
+                self.assertNotIn('time',notes[0])
+
+    def test_label_length(self):
+        self.assertTrue(f.valid(dict(R,label='美国众议院拟表决稳定币法案'),X))
+        self.assertFalse(f.valid(dict(R,label='字'*19),X))
