@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T07:18:40.905+08:00",
+  "updatedAt": "2026-12-29T12:22:49.851+08:00",
   "events": [
     {
       "source": "Cointelegraph",
@@ -1386,7 +1386,11 @@
     "06d903832b9519eb455a362d40bba48f2f0ba7e83167a76ce72c780dc4a60eb5": 1798487146000,
     "3d26bea35b4c1bdf68fd10a3febce376de431cac5d1f026c358cef9c70509d1a": 1798472430000,
     "3ecafa4a8c3e9a57207c133fd73416e346307ed6fccb430fffa8d0eb6a274628": 1798469994000,
-    "67462d710823e8d9b53f468a152a469c4d565625202c3788e2270a8985a37e3d": 1798460430000
+    "67462d710823e8d9b53f468a152a469c4d565625202c3788e2270a8985a37e3d": 1798460430000,
+    "1a0dfddc9ec64e0d9d727280e9dbf9194b3ca3287378835ccfc55faba8f533eb": 1798501800000,
+    "99d36b9e96eddb03b4c08175d3fc5d63a9ec370e828a6dfeeedcbca781f0221e": 1798508691000,
+    "b14ff18d206b632aba5e0a10123c0baf146963d01231730ae0a4a1c02479fb9a": 1798505535000,
+    "68e7018545e99173a1ae6e3d20a2df903dbc482530ebda5fbb02778cfdb86071": 1798424024000
   },
   "sourcesChecked": [
     "美联储",
@@ -1415,8 +1419,8 @@
     "国会",
     "CBO"
   ],
-  "assessment": "越南向SCEX发放首张加密交易所牌照，无牌平台交易者或受罚，属监管落地信号；但仅涉单一平台，对BTC影响有限，实际执行力度待验证。",
-  "assessmentTime": "2026-12-29T05:40:17.033000+08:00",
+  "assessment": "本次未筛出通过双重复核的新增事件。",
+  "assessmentTime": "2026-12-29T12:22:49.851000+08:00",
   "rulesVersion": "7cc32347d5de",
   "dateOnlySources": []
 }
