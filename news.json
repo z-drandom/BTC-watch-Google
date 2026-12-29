@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T04:56:10.038+08:00",
+  "updatedAt": "2026-12-30T06:39:24.781+08:00",
   "events": [
     {
       "source": "Decrypt",
@@ -1542,7 +1542,13 @@
     "354c35ad61e4b9786f47a4cc67daefb5640098dad83b2f0e3460e488454d1cf1": 1798555472000,
     "1b58e764de887c8921c5af0d743445ed6fc8591983e909271b87c8afb379ddc4": 1798574890000,
     "369f48ec2c2ee492b64df4ccd18adb839209c4df88b30519dae3ddfa763e4916": 1798572703000,
-    "a141d78edf1edd90fdd7f9da4e8a3d62f79d1e40be401635c2151c1ef5a25e6e": 1798563985000
+    "a141d78edf1edd90fdd7f9da4e8a3d62f79d1e40be401635c2151c1ef5a25e6e": 1798563985000,
+    "dbffb7d50ca76190cc308b7b7a27fbde799f67e413a1269139d8156319e232d5": 1798582363000,
+    "e8870135770b183c9e64761a68855898aa8ef0d463909f18c8523cfcee45b40b": 1798582194000,
+    "f5c49f8282b238228c48f78a0bbd5ed09f56ff369903e200693af0c9ffd013ff": 1798580163000,
+    "52da2f15707528becb5cc1882f20706d75b48d05fee435ca5d1c521998f8f92f": 1798579513000,
+    "e08b770edd23c93bde412214f632ff9e5fb6b695a84b01d3a723a4af93d46d63": 1798576010000,
+    "6e6d5f0a3c2a19cb90c12665f71ee93689550fc154fe8a7fca244b8aed1515df": 1798413439000
   },
   "sourcesChecked": [
     "美联储",
@@ -1571,8 +1577,8 @@
     "国会",
     "CBO"
   ],
-  "assessment": "美法官以CFTC可能越权为由叫停单股永续期货批准，Kalshi与Coinbase相关产品受阻，显示美国衍生品监管边界存在不确定性，但该裁定未直接涉及BTC资金流，对BTC影响为间接传导，且属司法裁定而非最终定论，后续上诉或监管调整仍待验证。",
-  "assessmentTime": "2026-12-30T04:56:10.038000+08:00",
+  "assessment": "本次未筛出通过双重复核的新增事件。",
+  "assessmentTime": "2026-12-30T06:39:24.781000+08:00",
   "rulesVersion": "7cc32347d5de",
   "dateOnlySources": []
 }
