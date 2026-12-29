@@ -11,6 +11,10 @@ on:
     paths: ['NEWS_RULES.md']
   workflow_dispatch:
     inputs:
+      markets_only:
+        description: '仅更新商品、通胀和信用利差，不调用模型'
+        type: boolean
+        default: false
       verify_only:
         description: 'verify_only · 仅验证规则与 DeepSeek，不发布'
         type: boolean
@@ -63,7 +67,14 @@ jobs:
           python3 scripts/news_rules.py
           python3 -m unittest discover -s scripts -p "test_news.py"
 
+      - name: Refresh daily market overlays
+        id: markets
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '5 0,5,12 * * *'
+        continue-on-error: true
+        run: python3 scripts/market_overlays.py
+
       - name: DeepSeek news review
+        if: "!inputs.markets_only" 
         id: news
         continue-on-error: true
         env:
@@ -73,7 +84,7 @@ jobs:
 
       - name: US daily official-source brief
         id: politics
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '5 0,5,12 * * *'
+        if: (github.event_name == 'workflow_dispatch' && !inputs.markets_only) || github.event.schedule == '5 0,5,12 * * *'
         continue-on-error: true
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
@@ -82,7 +93,7 @@ jobs:
 
       - name: Fetch ANT & NVDA equities data
         id: equities
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '5 0,5,12 * * *'
+        if: (github.event_name == 'workflow_dispatch' && !inputs.markets_only) || github.event.schedule == '5 0,5,12 * * *'
         continue-on-error: true
         env:
           TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
@@ -91,7 +102,7 @@ jobs:
 
       - name: Commit and push updates
         run: |
-          git config user.name "github-actions[bot]"
+          if [ -f markets.json ]; then git add markets.json; fi\n          git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ "${{ steps.news.outcome }}" = success ]; then git add news.json; fi
           if [ "${{ steps.equities.outcome }}" = success ]; then git add equities.json; fi
@@ -103,5 +114,5 @@ jobs:
             git push
           fi
       - name: Report failed news run
-        if: steps.news.outcome == 'failure' || steps.politics.outcome == 'failure' || steps.equities.outcome == 'failure'
+        if: steps.markets.outcome == 'failure' || steps.news.outcome == 'failure' || steps.politics.outcome == 'failure' || steps.equities.outcome == 'failure'
         run: exit 1
