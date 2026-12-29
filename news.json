@@ -1,6 +1,22 @@
 {
-  "updatedAt": "2026-12-30T03:52:06.255+08:00",
+  "updatedAt": "2026-12-30T04:56:10.038+08:00",
   "events": [
+    {
+      "source": "Decrypt",
+      "link": "https://decrypt.co/385762/cftc-overstepped-approving-stock-perps-kalshi-coinbase",
+      "time": 1798574890000,
+      "kind": "媒体报道",
+      "reliability": 72,
+      "title": "美法官叫停CFTC对永续单股期货的批准，Kalshi与Coinbase相关产品受阻",
+      "label": "美法官叫停CFTC批准单股永续期货",
+      "summary": "法官认定CFTC可能越权，叫停其批准的单股永续期货。Kalshi与Coinbase相关产品受阻。",
+      "reason": "该裁定影响美国衍生品监管边界，可能改变交易所产品供给与合规风险，但未直接涉及BTC资金流，传导间接。",
+      "bias": 0,
+      "score": 25,
+      "importance": 38,
+      "impact": 30,
+      "stamp": 1798577802796
+    },
     {
       "source": "Bitcoin Magazine",
       "link": "https://bitcoinmagazine.com/news/indias-parliamentary-finance-committee-says-country-is-not-ready-for-comprehensive-crypto-regulation-urges-review-of-30-tax",
@@ -1425,8 +1441,8 @@
       ]
     ]
   },
-  "assessmentAt": "2026-12-30T03:52:06.255000+08:00",
-  "lastAnalysis": "印度议会财政委员会仅建议评估30%税与1%TDS、尚未落地，哈萨克斯坦战略挖矿计划要求矿工上缴所挖比特币的10%以充实国家储备，两者分别指向印度需求端成本与链上供给的边际锁定，但前者传导不确定、后者规模取决于参与矿工算力且储备是否出售未明，均为待验证因素。",
+  "assessmentAt": "2026-12-30T04:56:10.038000+08:00",
+  "lastAnalysis": "美法官以CFTC可能越权为由叫停单股永续期货批准，Kalshi与Coinbase相关产品受阻，显示美国衍生品监管边界存在不确定性，但该裁定未直接涉及BTC资金流，对BTC影响为间接传导，且属司法裁定而非最终定论，后续上诉或监管调整仍待验证。",
   "screened": {
     "1ff8daeb054110d12d98232f8c94f13156c24089ebab5ce17c6b87a384b54ba4": 1798415400000,
     "0dc5b7ef30e5532950ea2ba3160be7f300a7c032e6584b8190deab0879d95ffa": 1798446930000,
@@ -1523,11 +1539,15 @@
     "97b5a9938169204a651ca55a241fb467c9728faa27ea6f0be52d1895a9c5eefc": 1798563151000,
     "745b6ac4685dfb6ca1f13b92c51b2949e61d8c9849c06bb10b5817e66639f401": 1798570466000,
     "3bb71f3a324cca3323983893df54d0c0e9119a4975a27a2b3f4668080711a7d3": 1798565056000,
-    "354c35ad61e4b9786f47a4cc67daefb5640098dad83b2f0e3460e488454d1cf1": 1798555472000
+    "354c35ad61e4b9786f47a4cc67daefb5640098dad83b2f0e3460e488454d1cf1": 1798555472000,
+    "1b58e764de887c8921c5af0d743445ed6fc8591983e909271b87c8afb379ddc4": 1798574890000,
+    "369f48ec2c2ee492b64df4ccd18adb839209c4df88b30519dae3ddfa763e4916": 1798572703000,
+    "a141d78edf1edd90fdd7f9da4e8a3d62f79d1e40be401635c2151c1ef5a25e6e": 1798563985000
   },
   "sourcesChecked": [
     "美联储",
     "美国SEC",
+    "美国劳工统计局（聚合转引）",
     "The Block",
     "Cointelegraph",
     "路透社",
@@ -1551,8 +1571,8 @@
     "国会",
     "CBO"
   ],
-  "assessment": "印度议会财政委员会仅建议评估30%税与1%TDS、尚未落地，哈萨克斯坦战略挖矿计划要求矿工上缴所挖比特币的10%以充实国家储备，两者分别指向印度需求端成本与链上供给的边际锁定，但前者传导不确定、后者规模取决于参与矿工算力且储备是否出售未明，均为待验证因素。",
-  "assessmentTime": "2026-12-30T03:52:06.255000+08:00",
+  "assessment": "美法官以CFTC可能越权为由叫停单股永续期货批准，Kalshi与Coinbase相关产品受阻，显示美国衍生品监管边界存在不确定性，但该裁定未直接涉及BTC资金流，对BTC影响为间接传导，且属司法裁定而非最终定论，后续上诉或监管调整仍待验证。",
+  "assessmentTime": "2026-12-30T04:56:10.038000+08:00",
   "rulesVersion": "7cc32347d5de",
   "dateOnlySources": []
 }
