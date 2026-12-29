@@ -1,6 +1,38 @@
 {
-  "updatedAt": "2026-12-29T16:02:17.078+08:00",
+  "updatedAt": "2026-12-29T20:58:47.806+08:00",
   "events": [
+    {
+      "source": "Cointelegraph",
+      "link": "https://cointelegraph.com/news/putin-law-require-exchanges-withhold-taxes",
+      "time": 1798540556000,
+      "kind": "媒体报道",
+      "reliability": 72,
+      "title": "普京签署法律，要求加密中介自2028年起代扣投资者税款",
+      "label": "俄要求加密中介自2028年代扣税",
+      "summary": "普京签署加密税法，要求中介自2028年起代扣投资者税款。此前立法设13%至22%累进税率。",
+      "reason": "税收合规提高交易摩擦，但2028年才生效，对BTC短期资金流影响间接。",
+      "bias": 0,
+      "score": 22,
+      "importance": 35,
+      "impact": 25,
+      "stamp": 1798549153273
+    },
+    {
+      "source": "The Block",
+      "link": "https://www.theblock.co/news/regulation/2026-12-29-south-korea-ease-regulations-promote-blockchain-457955",
+      "time": 1798531951000,
+      "kind": "媒体报道",
+      "reliability": 72,
+      "title": "韩国公平交易委员会拟允许流动性提供者降低大型交易所集中度",
+      "label": "韩国拟放宽交易所流动性集中限制",
+      "summary": "韩国公平交易委员会宣布计划，允许流动性提供者降低在大型加密交易所的集中度。报道称韩国将放宽限制以推动金融机构采用区块链。",
+      "reason": "若落地，可能改变韩国交易所流动性分布与做市结构，间接影响BTC交易深度；目前仅为计划，无生效时间与具体规则。",
+      "bias": 0,
+      "score": 25,
+      "importance": 38,
+      "impact": 30,
+      "stamp": 1798549155907
+    },
     {
       "source": "The Block",
       "link": "https://www.theblock.co/news/regulation/2026-12-28-putin-signs-law-illegal-crypto-mining-457944",
@@ -1361,8 +1393,8 @@
       ]
     ]
   },
-  "assessmentAt": "2026-12-29T14:55:07.398000+08:00",
-  "lastAnalysis": "俄罗斯将非法挖矿及未登记挖矿设施运营入刑、加重情节最高可判五年监禁，可能压缩合规算力供给，但未给出执法规模与算力数据，对BTC的实际传导仍待验证。",
+  "assessmentAt": "2026-12-29T20:58:47.806000+08:00",
+  "lastAnalysis": "俄罗斯已签署法律要求加密中介自2028年起代扣投资者税款，韩国公平交易委员会仅宣布拟放宽流动性提供者在大型交易所的集中度限制，两项均属中长期制度安排，对BTC短期资金流影响间接，且韩国方案尚无生效时间与具体规则，落地效果待验证。",
   "screened": {
     "1ff8daeb054110d12d98232f8c94f13156c24089ebab5ce17c6b87a384b54ba4": 1798415400000,
     "0dc5b7ef30e5532950ea2ba3160be7f300a7c032e6584b8190deab0879d95ffa": 1798446930000,
@@ -1426,7 +1458,19 @@
     "beecc2a8b69a76f7518ff70fa08caadab89481027e2df4245183d75d7cce63b6": 1798519012000,
     "375e943f12db2f151adf44a55f6290a9acb69cbf644518088e29eb349908274b": 1798462155000,
     "df30433fbe676ee48f02ab2ab75dca8e9d3ee81c46edb8ecac34d6a3788f892e": 1798527923000,
-    "127bcdaa04f8c370f164a874998701abc1da5b4bf5d99a2d5e26e77f773f1cbb": 1798520250000
+    "127bcdaa04f8c370f164a874998701abc1da5b4bf5d99a2d5e26e77f773f1cbb": 1798520250000,
+    "3f605d888847b3a94e4159395c11deaedd6a25d44b5fb0e4127aef96cbe641eb": 1798542928000,
+    "2ab9cb49c0b070bb60cbdf61e6c85098978e2229c662074f30a722350a638d8b": 1798546314000,
+    "bfde9e456d0e73c0c85ea0941d74fe3138b7c6a4631490fe337382b04c218e60": 1798545706000,
+    "753ee372cbb3c94481b6564b7e3bda3ac9b0fce520dafa53914b28c80f7f0cb3": 1798542020000,
+    "7dd31bcc9f97e3eecce9a53d9339936a722cf6a61e20afd2019c4372abfc92d1": 1798542000000,
+    "4e6233c4fb9cb08da3e6eb92393a1e1c7ed7fa326aa4a9c1588746766e5e7629": 1798540556000,
+    "f6fb2172bd22697338d396fff9b62ac5efa4992081e8d0873967a9d973d935b2": 1798535877000,
+    "9bb341b4b29653fea35bf9c2b54d2549ef8cfc1d9979bd73f6223434b014597a": 1798532949000,
+    "3c37025269917ccfc57d74a4ef0badd5be5962d7428495fb84c943cde229f14d": 1798547965000,
+    "cacf9afd985ebe30d90cae3ac2d89adca7ba303c5053714d916e80a6a89941d3": 1798545664000,
+    "a033d1889c52ba47db979f098c2dca04e91a0bd532a34a2f0d7f9c839223be4d": 1798531951000,
+    "21cb09beb890056c5cefd345c1fd43d8374f4fd4d34c2aa6d3c6c1b005a69fcb": 1798540998000
   },
   "sourcesChecked": [
     "美联储",
@@ -1455,8 +1499,8 @@
     "国会",
     "CBO"
   ],
-  "assessment": "本次未筛出通过双重复核的新增事件。",
-  "assessmentTime": "2026-12-29T16:02:17.078000+08:00",
+  "assessment": "俄罗斯已签署法律要求加密中介自2028年起代扣投资者税款，韩国公平交易委员会仅宣布拟放宽流动性提供者在大型交易所的集中度限制，两项均属中长期制度安排，对BTC短期资金流影响间接，且韩国方案尚无生效时间与具体规则，落地效果待验证。",
+  "assessmentTime": "2026-12-29T20:58:47.806000+08:00",
   "rulesVersion": "7cc32347d5de",
   "dateOnlySources": []
 }
