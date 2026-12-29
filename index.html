@@ -531,7 +531,12 @@ dialog th{position:sticky;top:0;background:#243244;z-index:2}
 #macroLegend:not([hidden]){display:flex;flex:none;align-items:center;flex-wrap:wrap;gap:3px 18px;padding:4px 14px;border-bottom:1px solid #283749;background:#111b27;color:#a5b6cb;font-size:11px;line-height:16px;user-select:none}
 #macroLegend small{width:66px;color:#94a7be;white-space:nowrap}
 .macro-item{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;min-width:128px}
-.macro-item::before{content:'';display:inline-block;width:12px;height:2px;background:currentColor;border-radius:1px;flex:none}
+.lineSample{display:inline-block;width:32px;height:2px;flex:none;background:currentColor;vertical-align:middle}
+.lineSample[data-style="1"]{background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px)}
+.lineSample[data-style="2"]{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 8px)}
+.lineSample[data-style="3"]{background:linear-gradient(90deg,currentColor 0 32%,transparent 32% 68%,currentColor 68%)}
+.lineSample[data-style="4"]{background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 10px)}
+.macro-tags .lineSample{margin-right:5px;width:26px}
 .macro-item b{font-variant-numeric:tabular-nums;font-weight:600}
 .macro-item.wal,.macro-item.etf{min-width:209px}
 .macro-item.zq,.macro-item.d30,.macro-item.jan,.macro-item.d7{min-width:152px}
@@ -544,7 +549,7 @@ dialog th{position:sticky;top:0;background:#243244;z-index:2}
 }
 @media(max-width:850px){
  #macroLegend:not([hidden]){gap:2px 10px;padding:3px 7px;font-size:10px;line-height:15px}
- .macro-item::before{width:8px}
+ .lineSample{width:22px}
  .macro-item{gap:3px}
  #macroLegend .macro-item{min-width:0}
  #macroLegend small{width:55px}
@@ -817,7 +822,7 @@ button.note .brief{color:#cad3df;font-size:var(--brief-size);line-height:1.24;ov
 
 <dialog id="archive"><div class="head"><b>BTC 大事记</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="years"></div><p id="archiveInfo"></p><div id="pastEvents"></div></dialog>
 <dialog id="macro"><div class="head"><b>叠加</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div>
-<p>勾选指标叠加到 K 线，点「说明」查看含义和单位。移动十字线查看该根 K 线对应的指标值，移开后显示最新值。各线独立缩放。开启对数后，利率、美元指数、美债收益率和美联储总资产跟随主图。视野内出现零或负值时，该线自动改为线性。概率、预期变化和 ETF 净流入始终使用线性轴。</p>
+<p>勾选指标叠加到 K 线，点「说明」查看含义和单位。移动十字线查看该根 K 线对应的指标值，移开后显示最新值。各线独立缩放。原油、铜、美元指数和美联储总资产跟随主图切换对数，遇到非正值自动用线性。其余指标固定线性，利率每变动 25 个基点，在同一条线上对应相同高度。</p>
 <div id="choices"></div><p id="quality"></p>
 <details class="raw-help"><summary>之前打开的代码是什么？</summary>
 <p>原链接返回 JSON 格式的行情数据。网页把这些数字按时间画成折线。timestamp 是从 1970 年 1 月 1 日 UTC 零点起算的秒数，close 是对应时点的收盘价，交易时段内可能仍会变化。null 表示缺值。</p>
@@ -1050,7 +1055,7 @@ function headerTools(p,pi,tb,tf,log,inv,mg,pp,pcx){
  }
 }
 compactMenu.addEventListener('change',mountTools)
-const followsLog=new Set(['rate','dxy','zq','y2','wal','oil','copper','bei5','hy'])
+const followsLog=new Set(['dxy','wal','oil','copper'])
 function useLog(p,key,range){
  if(!p.logMode||!followsLog.has(key))return false
  const bad=p.nonpositive?.[key]
@@ -3547,7 +3552,7 @@ byId('export').onclick=()=>{
 
 const marketKeys=['oil','copper','bei5','hy']
 const marketSources={oil:'https://fred.stlouisfed.org/series/DCOILWTICO',copper:'https://finance.yahoo.com/quote/HG%3DF/history/',bei5:'https://fred.stlouisfed.org/series/T5YIE',hy:'https://www.ishares.com/us/products/239565/ishares-iboxx-high-yield-corporate-bond-etf'}
-const defs={oil:['WTI 原油现货',' 美元/桶','#ffa05e'],copper:['铜价 · COMEX 铜期货',' 美元/磅','#e88867'],bei5:['美国 5 年期通胀预期','%','#48e0cf'],hy:['高收益债信用利差 · HYG',' bp','#fb709b'],rate:['美国目标利率中点','%','#f3c367'],dxy:['美元指数 DXY',' 点','#79b6ff'],zq:['12 个月隐含利率','%','#d59bff'],d7:['预期变化 · 7 日',' bp','#68e6ce'],d30:['预期变化 · 30 日',' bp','#fa998b'],jan:['2027 年 1 月加息概率','%','#eff494'],y2:['2 年期美债','%','#83e4ff'],wal:['美联储总资产',' 百万美元','#e4a9bc'],etf:['现货 BTC ETF 净流入',' 百万美元','#b9dc89']}
+const defs={oil:['WTI 原油现货',' 美元/桶','#ffd24a',0],copper:['铜价 · COMEX 铜期货',' 美元/磅','#37caff',3],bei5:['美国 5 年期通胀预期','%','#76ef90',2],hy:['高收益债信用利差 · HYG',' bp','#ff68bb',4],rate:['美国目标利率中点','%','#fafbff',0],dxy:['美元指数 DXY',' 点','#829aff',0],zq:['12 个月隐含利率','%','#ce8bff',3],d7:['预期变化 · 7 日',' bp','#32ebdf',1],d30:['预期变化 · 30 日',' bp','#ff9261',2],jan:['2027 年 1 月加息概率','%','#e4f955',4],y2:['2 年期美债','%','#ff7382',3],wal:['美联储总资产',' 百万美元','#47e3be',0],etf:['现货 BTC ETF 净流入',' 百万美元','#c2caff',2]}
 let macro={},enabled=new Set(),active=0
 const macroGroups=[
  ['长期指标',['rate','dxy','y2','wal']],
@@ -3557,6 +3562,13 @@ const macroGroups=[
 const macroKeys=macroGroups.flatMap(g=>g[1])
 const macroNames={oil:'WTI 原油',copper:'COMEX 铜',bei5:'5年通胀预期',hy:'HYG 利差',rate:'目标利率中点',dxy:'美元指数',y2:'2年美债',wal:'美联储资产',zq:'12个月隐含利率',d7:'预期变化7日',d30:'预期变化30日',etf:'BTC ETF净流入'}
 const legend=byId('macroLegend')
+function lineSample(key){
+ const sample=document.createElement('i')
+ sample.className='lineSample'
+ sample.dataset.style=defs[key][3]
+ sample.setAttribute('aria-hidden','true')
+ return sample
+}
 const legendItems=new Map()
 const normalNumber=new Intl.NumberFormat('en-US',{maximumFractionDigits:4})
 const signedNumber=new Intl.NumberFormat('en-US',{maximumFractionDigits:4,signDisplay:'exceptZero'})
@@ -3588,7 +3600,7 @@ function updateLegend(){
   const item=node('span',''),label=node('span',name),number=node('b','')
   item.className='macro-item '+key
   item.style.color=defs[key][2]
-  item.append(label,number)
+  item.append(lineSample(key),label,number)
   const point=macro[key]?.at(-1)
   const latest=macroValue(key,point?.[1])
   const title=defs[key][0]+' · '+(point?.[0]||'暂无数据')+' · '+latest+' · '+owners.get(key).map(p=>p.tf).join(' / ')
@@ -3648,14 +3660,14 @@ function readOverlays(p,pi,param){
 }
 function paintReadings(container,tags,x,W,H){
  const used=[[],[]]
- const right=x<W-305
+ const right=x<W-338
  let n=0
  for(const {key,y,text} of tags.sort((a,b)=>a.y-b.y)){
   const mid=Math.max(11,Math.min(H-11,y))
   let side=-1,center
   for(const shift of [0,10,-10,20,-20]){
    for(const s of (right?[1,0]:[0,1])){
-    if((s===0&&x<154)||(s===1&&x>W-305))continue
+    if((s===0&&x<185)||(s===1&&x>W-338))continue
     const target=mid+shift
     if(target<10||target>H-10||used[s].some(v=>Math.abs(v-target)<20))continue
     side=s;center=target;break
@@ -3666,7 +3678,10 @@ function paintReadings(container,tags,x,W,H){
   used[side].push(center)
   let tag=container.children[n++]
   if(!tag){tag=node('span','');container.append(tag)}
-  if(tag.textContent!==text)tag.textContent=text
+  if(tag.dataset.key!==key){
+   tag.dataset.key=key
+   tag.replaceChildren(lineSample(key),document.createTextNode(text))
+  }else if(tag.lastChild.nodeValue!==text)tag.lastChild.nodeValue=text
   tag.style.color=defs[key][2]
   tag.style.transform='translate('+(x+(side?10:-10))+'px,'+center+'px) translate('+(side?'0':'-100%')+',-50%)'
  }
@@ -3691,7 +3706,7 @@ function drawOverlay(i){
  for(const key of Object.keys(lineMap))if(!keys.has(key)){p.chart.removeSeries(lineMap[key]);delete lineMap[key]}
  for(const key of keys){
   if(!macro[key])continue
-  const line=lineMap[key]??=p.chart.addLineSeries({priceScaleId:'macro-'+key,lineWidth:cover.matches?1:2,color:defs[key][2],lineType:key==='rate'?1:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:true,priceFormat:{type:'price',precision:3,minMove:.001}})
+  const line=lineMap[key]??=p.chart.addLineSeries({priceScaleId:'macro-'+key,lineWidth:2,lineStyle:defs[key][3],color:defs[key][2],lineType:key==='rate'?1:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:true,priceFormat:{type:'price',precision:3,minMove:.001}})
   line.priceScale().applyOptions({scaleMargins:{top:.18,bottom:.15}})
   let j=-1
   const pts=macro[key].map(([d,v])=>[Date.parse(d)/1000,v]).sort((a,b)=>a[0]-b[0])
@@ -3751,7 +3766,7 @@ function renderChoices(data) {
     localStorage[overlayKey(active)]=JSON.stringify([...enabled]);drawOverlay(active);axisNotes();updateLegend();
    };
    const badge=node('span','');badge.className='axisNote'
-   title.append(node('small',''));label.append(input,title,badge);label.style.color=color;
+   title.append(node('small',''));label.append(input,lineSample(key),title,badge);label.style.color=color;
    const info=node('button','说明'), panel=node('section','');
    info.type='button';info.className='read-guide';
    info.setAttribute('aria-label',name+'说明');
