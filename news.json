@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:55:07.398+08:00",
+  "updatedAt": "2026-12-29T16:02:17.078+08:00",
   "events": [
     {
       "source": "The Block",
@@ -1424,7 +1424,9 @@
     "ba77284ce118cb3b82d32c6280352feb7a9fc68fabd9366da75851befdbf2fc8": 1798519920000,
     "f2dd3012fbf3707d326b08dec615c5bb43305a90ef45cb8e792ea7678d1d0e07": 1798520250000,
     "beecc2a8b69a76f7518ff70fa08caadab89481027e2df4245183d75d7cce63b6": 1798519012000,
-    "375e943f12db2f151adf44a55f6290a9acb69cbf644518088e29eb349908274b": 1798462155000
+    "375e943f12db2f151adf44a55f6290a9acb69cbf644518088e29eb349908274b": 1798462155000,
+    "df30433fbe676ee48f02ab2ab75dca8e9d3ee81c46edb8ecac34d6a3788f892e": 1798527923000,
+    "127bcdaa04f8c370f164a874998701abc1da5b4bf5d99a2d5e26e77f773f1cbb": 1798520250000
   },
   "sourcesChecked": [
     "美联储",
@@ -1453,8 +1455,8 @@
     "国会",
     "CBO"
   ],
-  "assessment": "俄罗斯将非法挖矿及未登记挖矿设施运营入刑、加重情节最高可判五年监禁，可能压缩合规算力供给，但未给出执法规模与算力数据，对BTC的实际传导仍待验证。",
-  "assessmentTime": "2026-12-29T14:55:07.398000+08:00",
+  "assessment": "本次未筛出通过双重复核的新增事件。",
+  "assessmentTime": "2026-12-29T16:02:17.078000+08:00",
   "rulesVersion": "7cc32347d5de",
   "dateOnlySources": []
 }
