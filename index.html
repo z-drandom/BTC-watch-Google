@@ -1050,7 +1050,7 @@ function headerTools(p,pi,tb,tf,log,inv,mg,pp,pcx){
  }
 }
 compactMenu.addEventListener('change',mountTools)
-const followsLog=new Set(['rate','dxy','zq','y2','wal'])
+const followsLog=new Set(['rate','dxy','zq','y2','wal','oil','copper','bei5','hy'])
 function useLog(p,key,range){
  if(!p.logMode||!followsLog.has(key))return false
  const bad=p.nonpositive?.[key]
@@ -3545,14 +3545,17 @@ byId('export').onclick=()=>{
  const a=node('a','');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(row=>row.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='BTC新闻审计.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 
-const defs={rate:['美国目标利率中点','%','#f3c367'],dxy:['美元指数 DXY',' 点','#79b6ff'],zq:['12 个月隐含利率','%','#d59bff'],d7:['预期变化 · 7 日',' bp','#68e6ce'],d30:['预期变化 · 30 日',' bp','#fa998b'],jan:['2027 年 1 月加息概率','%','#eff494'],y2:['2 年期美债','%','#83e4ff'],wal:['美联储总资产',' 百万美元','#e4a9bc'],etf:['现货 BTC ETF 净流入',' 百万美元','#b9dc89']}
+const marketKeys=['oil','copper','bei5','hy']
+const marketSources={oil:'https://fred.stlouisfed.org/series/DCOILWTICO',copper:'https://finance.yahoo.com/quote/HG%3DF/history/',bei5:'https://fred.stlouisfed.org/series/T5YIE',hy:'https://www.ishares.com/us/products/239565/ishares-iboxx-high-yield-corporate-bond-etf'}
+const defs={oil:['WTI 原油现货',' 美元/桶','#ffa05e'],copper:['铜价 · COMEX 铜期货',' 美元/磅','#e88867'],bei5:['美国 5 年期通胀预期','%','#48e0cf'],hy:['高收益债信用利差 · HYG',' bp','#fb709b'],rate:['美国目标利率中点','%','#f3c367'],dxy:['美元指数 DXY',' 点','#79b6ff'],zq:['12 个月隐含利率','%','#d59bff'],d7:['预期变化 · 7 日',' bp','#68e6ce'],d30:['预期变化 · 30 日',' bp','#fa998b'],jan:['2027 年 1 月加息概率','%','#eff494'],y2:['2 年期美债','%','#83e4ff'],wal:['美联储总资产',' 百万美元','#e4a9bc'],etf:['现货 BTC ETF 净流入',' 百万美元','#b9dc89']}
 let macro={},enabled=new Set(),active=0
 const macroGroups=[
  ['长期指标',['rate','dxy','y2','wal']],
- ['短期指标',['zq','d7','d30','jan','etf']]
+ ['短期指标',['zq','d7','d30','jan','etf']],
+ ['商品与通胀、信用风险',marketKeys]
 ]
 const macroKeys=macroGroups.flatMap(g=>g[1])
-const macroNames={rate:'目标利率中点',dxy:'美元指数',y2:'2年美债',wal:'美联储资产',zq:'12个月隐含利率',d7:'预期变化7日',d30:'预期变化30日',etf:'BTC ETF净流入'}
+const macroNames={oil:'WTI 原油',copper:'COMEX 铜',bei5:'5年通胀预期',hy:'HYG 利差',rate:'目标利率中点',dxy:'美元指数',y2:'2年美债',wal:'美联储资产',zq:'12个月隐含利率',d7:'预期变化7日',d30:'预期变化30日',etf:'BTC ETF净流入'}
 const legend=byId('macroLegend')
 const legendItems=new Map()
 const normalNumber=new Intl.NumberFormat('en-US',{maximumFractionDigits:4})
@@ -3696,7 +3699,7 @@ function drawOverlay(i){
   line.setData(p.candles.map((b,n)=>{
    const end=Math.min(p.candles[n+1]?.time||Date.now()/1000,b.time+tfToSec(p.tf))
    while(j+1<pts.length&&pts[j+1][0]<end)j++
-   if(j<0||key!=='rate'&&b.time-pts[j][0]>(key==='wal'?10:4)*86400||!Number.isFinite(pts[j][1]))return {time:b.time}
+   if(j<0||key!=='rate'&&b.time-pts[j][0]>(key==='wal'||marketKeys.includes(key)?10:4)*86400||!Number.isFinite(pts[j][1]))return {time:b.time}
    if(pts[j][1]<=0)bad.push(n)
    return {time:b.time,value:pts[j][1]}
   }))
@@ -3711,6 +3714,10 @@ function refreshOverlay(p,i){
  if(p.overlayStamp!==p.candles?.at(-1)?.time)drawOverlay(i)
 }
 const guides = {
+ oil:['美元/桶','日度，发布有滞后','美国库欣 WTI 原油现货价格，反映能源成本。','从 80 升至 85，每桶上涨 5 美元。','美国能源信息署 · FRED DCOILWTICO'],
+ copper:['美元/磅','交易日','COMEX 铜期货近月连续报价，换月可能造成价格跳变。','从 4.50 升至 4.60，每磅上涨 0.10 美元。','Yahoo Finance · HG=F'],
+ bei5:['年化百分比','交易日','5 年期美债名义收益率减去同期通胀保值债券实际收益率。包含风险及流动性溢价。','从 2.1% 升到 2.3%，上升 20 个基点。','圣路易斯联储 · FRED T5YIE'],
+ hy:['基点（bp）','按基金披露日积累','iShares HYG 美国高收益公司债持仓的期权调整利差。利差扩大表示投资者要求更高的风险补偿。仅代表基金持仓，历史从 2026 年 12 月起。','从 300 升至 350 bp，利差扩大 0.5 个百分点。','iShares · HYG Option Adjusted Spread'],
  rate:['年利率（%）','按生效日变化','美联储给联邦基金利率设定一个目标区间。这条线取上下限的中点，代表当前政策水平。','目标区间 4.00% 到 4.25% 时，中点为 4.125%。实际隔夜成交利率可以偏离中点。','美联储 · FRED 的 DFEDTARU 和 DFEDTARL 分别是上限与下限。'],
  dxy:['指数点','每日','美元指数衡量美元相对欧元、日元等 6 种货币的强弱。线上升代表美元相对这组货币走强。','从 100 点升到 102 点，美元指数上涨 2%。这不代表美元对每种货币都升值 2%。','ICE 美元指数 · 行情代码 DX-Y.NYB。'],
  zq:['年利率（%）','交易日','用 12 个月后交割的联邦基金期货价格，推算市场对交割月平均有效联邦基金利率的预期。它会随交易变化。','若合约报 95.30，用 100 减去 95.30，得到 4.70%。这反映交割月的平均利率预期，不能当作某次会议的决定。','CME 30 天联邦基金期货 · ZQ 是品种代码。每月滚动切换合约。'],
@@ -3752,6 +3759,9 @@ function renderChoices(data) {
    info.setAttribute('aria-controls',panel.id);info.setAttribute('aria-expanded','false');
    const [measure,cadence,intro,example,source]=guides[key];
    panel.append(node('b','单位为'+measure+' · '+cadence),node('p',intro),node('p','例如，'+example),node('small',source));
+   if(marketSources[key]){
+    const link=node('a',' 查看数据源 ↗');link.href=marketSources[key];link.target='_blank';link.rel='noopener';panel.append(link)
+   }
    info.onclick=()=>{
     panel.hidden=!panel.hidden;
     info.setAttribute('aria-expanded',String(!panel.hidden));
@@ -3772,7 +3782,20 @@ function renderChoices(data) {
 }
 
 }
+async function refreshMarkets(){
+ const suffix='markets.json?v='+Math.floor(Date.now()/300000)
+ const feeds=await Promise.allSettled(['./','https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/'].map(root=>getJson(root+suffix,10000)))
+ let changed=false
+ for(const k of marketKeys){
+  const series=feeds.map(x=>x.value?.series?.[k]).filter(Array.isArray).map(rows=>rows.filter(r=>Array.isArray(r)&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&Number.isFinite(Date.parse(r[0]))&&Number.isFinite(r[1]))).filter(r=>r.length).sort((a,b)=>b.at(-1)[0].localeCompare(a.at(-1)[0]))[0]
+  if(series&&(!macro[k].length||series.at(-1)[0]>=macro[k].at(-1)[0])){
+   macro[k]=series;changed=true
+  }
+ }
+ if(changed){renderChoices(macro);drawMacro();updateLegend()}
+}
 function displayMacro(data){
+ for(const k of marketKeys)data[k]??=[]
  macro=data
  for(const n of [7,30]){
   const key='d'+n
@@ -3837,9 +3860,10 @@ function init(){
  }
  applySettings({...saved,rowH:null,panelTFs:isNews?['1h']:BINANCE_TFS,userTFs:BINANCE_TFS})
  newsVisibility();bootCommon()
+ refreshMarkets();setInterval(()=>{if(!document.hidden)refreshMarkets()},1800000)
  refreshFeed(true)
  setInterval(()=>{if(!document.hidden){refreshFeed();fillStandalone()}},300000)
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshFeed()})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshFeed();refreshMarkets()}})
 }
 init()
 </script></body></html>
