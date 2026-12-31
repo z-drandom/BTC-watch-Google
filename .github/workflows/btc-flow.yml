@@ -2,10 +2,12 @@ name: BTC public market history
 on:
   schedule:
     - cron: '23 8,18 * * *'
+    - cron: '16,46 * * * 1-5'
+    - cron: '16,46 22-23 * * 0'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/btc_flow.py', '.github/workflows/btc-flow.yml']
+    paths: ['scripts/intraday.py', 'scripts/btc_flow.py', '.github/workflows/btc-flow.yml']
 permissions:
   contents: write
 concurrency:
@@ -20,18 +22,24 @@ jobs:
         with:
           ref: main
       - name: Cache public Binance data
+        if: github.event_name != 'schedule' || github.event.schedule == '23 8,18 * * *'
         id: collect
         continue-on-error: true
         run: python3 scripts/btc_flow.py
-      - name: Save only BTC history
+      - name: Collect intraday overlays
+        id: intraday
+        continue-on-error: true
+        run: python3 scripts/intraday.py
+      - name: Save public history
         run: |
           test -s btc-flow.json
           git add btc-flow.json
+          if [ -s intraday.json ]; then git add intraday.json; fi
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh BTCUSDT trading history"
+          git commit -m "Refresh public trading history"
           git pull --rebase origin main
           git push origin HEAD:main
-      - if: steps.collect.outcome == 'failure'
+      - if: steps.collect.outcome == 'failure' || steps.intraday.outcome == 'failure'
         run: exit 1
