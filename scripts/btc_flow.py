@@ -8,6 +8,7 @@ sym = 'BTCUSDT'
 today = datetime.now(timezone.utc).date()
 out = Path('btc-flow.json')
 old = json.loads(out.read_text()) if out.exists() else {}
+if old.get('version')!=2:old.pop('book',None)
 series = {k:dict(old.get(k, [])) for k in ('spot','perp','oi','book')}
 def timestamp(t):
     if '-' in t:
@@ -40,9 +41,16 @@ def read(job):
             else:
                 band=float(row[1])
                 if abs(band) in (.2,.4,.6,.8,1,2,3,4,5) and float(row[2])>=0:
-                    data.setdefault(t//900*900,{}).setdefault(t,{})[band]=round(float(row[2]),3)
+                    data.setdefault(t//900*900,{}).setdefault(t,{})[band]=round(float(row[2]),3),float(row[3])
         if key=='book':
-            data={t:sorted(group[t].items()) for group in data.values() for t in [max(group)] if len(group[t])>=6}
+            depth={}
+            for group in data.values():
+                t=max(group)
+                levels=group[t]
+                if not all(k in levels and levels[k][0]>0 for k in (-0.2,0.2)):continue
+                mid=sum(levels[k][1]/levels[k][0] for k in (-0.2,0.2))/2
+                if 1000<mid<10000000:depth[t]=[round(mid,2),sorted((k,v[0]) for k,v in levels.items())]
+            data=depth
         return key,data
     except Exception as ex:
         print(name,str(ex)[:90])
@@ -69,6 +77,6 @@ for key in series:
 with ThreadPoolExecutor(5) as pool:
     for key,rows in pool.map(read,jobs):series[key].update(rows)
 for key,rows in series.items():print(key,len(rows),max(rows,default=None))
-if any(series.values()):
-    out.write_text(json.dumps({k:sorted(v.items()) for k,v in series.items()},allow_nan=False,separators=(',',':'))+'\n')
+if series["book"] and any(series.values()):
+    out.write_text(json.dumps(dict(version=2,**{k:sorted(v.items()) for k,v in series.items()}),allow_nan=False,separators=(',',':'))+'\n')
 if not all(series.values()): raise RuntimeError('Partial Binance archive coverage')
