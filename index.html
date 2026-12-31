@@ -822,7 +822,7 @@ button.note .brief{color:#cad3df;font-size:var(--brief-size);line-height:1.24;ov
 
 <dialog id="archive"><div class="head"><b>BTC 大事记</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="years"></div><p id="archiveInfo"></p><div id="pastEvents"></div></dialog>
 <dialog id="macro"><div class="head"><b>叠加</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div>
-<p>勾选指标叠加到 K 线，点「说明」查看含义和单位。移动十字线查看该根 K 线对应的指标值，移开后显示最新值。各线独立缩放。原油、铜、美元指数和美联储总资产跟随主图切换对数，遇到非正值自动用线性。其余指标固定线性，利率每变动 25 个基点，在同一条线上对应相同高度。</p>
+<p>勾选指标叠加到 K 线，点「说明」查看含义和单位。移动十字线查看该根 K 线对应的指标值，移开后显示最新值。各线独立缩放。纳指、原油、铜、美元指数和美联储总资产跟随主图切换对数，遇到非正值自动用线性。其余指标固定线性，利率每变动 25 个基点，在同一条线上对应相同高度。</p>
 <div id="choices"></div><p id="quality"></p>
 <details class="raw-help"><summary>之前打开的代码是什么？</summary>
 <p>原链接返回 JSON 格式的行情数据。网页把这些数字按时间画成折线。timestamp 是从 1970 年 1 月 1 日 UTC 零点起算的秒数，close 是对应时点的收盘价，交易时段内可能仍会变化。null 表示缺值。</p>
@@ -1055,7 +1055,7 @@ function headerTools(p,pi,tb,tf,log,inv,mg,pp,pcx){
  }
 }
 compactMenu.addEventListener('change',mountTools)
-const followsLog=new Set(['dxy','wal','oil','copper'])
+const followsLog=new Set(['ixic','dxy','wal','oil','copper'])
 function useLog(p,key,range){
  if(!p.logMode||!followsLog.has(key))return false
  const bad=p.nonpositive?.[key]
@@ -3550,17 +3550,18 @@ byId('export').onclick=()=>{
  const a=node('a','');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(row=>row.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='BTC新闻审计.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 
-const marketKeys=['oil','copper','bei5','hy']
-const marketSources={oil:'https://fred.stlouisfed.org/series/DCOILWTICO',copper:'https://finance.yahoo.com/quote/HG%3DF/history/',bei5:'https://fred.stlouisfed.org/series/T5YIE',hy:'https://www.ishares.com/us/products/239565/ishares-iboxx-high-yield-corporate-bond-etf'}
-const defs={oil:['WTI 原油现货',' 美元/桶','#ffd24a',0],copper:['铜价 · COMEX 铜期货',' 美元/磅','#37caff',3],bei5:['美国 5 年期通胀预期','%','#76ef90',2],hy:['高收益债信用利差 · HYG',' bp','#ff68bb',4],rate:['美国目标利率中点','%','#fafbff',0],dxy:['美元指数 DXY',' 点','#829aff',0],zq:['12 个月隐含利率','%','#ce8bff',3],d7:['预期变化 · 7 日',' bp','#32ebdf',1],d30:['预期变化 · 30 日',' bp','#ff9261',2],jan:['2027 年 1 月加息概率','%','#e4f955',4],y2:['2 年期美债','%','#ff7382',3],wal:['美联储总资产',' 百万美元','#47e3be',0],etf:['现货 BTC ETF 净流入',' 百万美元','#c2caff',2]}
+const marketKeys=['ixic','oil','copper','bei5','hy']
+const marketSources={ixic:'https://finance.yahoo.com/quote/%5EIXIC/history/',oil:'https://fred.stlouisfed.org/series/DCOILWTICO',copper:'https://finance.yahoo.com/quote/HG%3DF/history/',bei5:'https://fred.stlouisfed.org/series/T5YIE',hy:'https://www.ishares.com/us/products/239565/ishares-iboxx-high-yield-corporate-bond-etf'}
+const defs={ixic:['纳斯达克综合指数 · IXIC',' 点','#ffae82',0],oil:['WTI 原油现货',' 美元/桶','#ffd24a',0],copper:['铜价 · COMEX 铜期货',' 美元/磅','#37caff',3],bei5:['美国 5 年期通胀预期','%','#76ef90',2],hy:['高收益债信用利差 · HYG',' bp','#ff68bb',4],rate:['美国目标利率中点','%','#fafbff',0],dxy:['美元指数 DXY',' 点','#829aff',0],zq:['12 个月隐含利率','%','#ce8bff',3],d7:['预期变化 · 7 日',' bp','#32ebdf',1],d30:['预期变化 · 30 日',' bp','#ff9261',2],jan:['2027 年 1 月加息概率','%','#e4f955',4],y2:['2 年期美债','%','#ff7382',3],wal:['美联储总资产',' 百万美元','#47e3be',0],etf:['现货 BTC ETF 净流入',' 百万美元','#c2caff',2]}
 let macro={},enabled=new Set(),active=0
 const macroGroups=[
  ['长期指标',['rate','dxy','y2','wal']],
  ['短期指标',['zq','d7','d30','jan','etf']],
- ['商品与通胀、信用风险',marketKeys]
+ ['美股指数',['ixic']],
+ ['商品与通胀、信用风险',marketKeys.filter(k=>k!=='ixic')]
 ]
 const macroKeys=macroGroups.flatMap(g=>g[1])
-const macroNames={oil:'WTI 原油',copper:'COMEX 铜',bei5:'5年通胀预期',hy:'HYG 利差',rate:'目标利率中点',dxy:'美元指数',y2:'2年美债',wal:'美联储资产',zq:'12个月隐含利率',d7:'预期变化7日',d30:'预期变化30日',etf:'BTC ETF净流入'}
+const macroNames={ixic:'纳指',oil:'WTI 原油',copper:'COMEX 铜',bei5:'5年通胀预期',hy:'HYG 利差',rate:'目标利率中点',dxy:'美元指数',y2:'2年美债',wal:'美联储资产',zq:'12个月隐含利率',d7:'预期变化7日',d30:'预期变化30日',etf:'BTC ETF净流入'}
 const legend=byId('macroLegend')
 function lineSample(key){
  const sample=document.createElement('i')
@@ -3575,7 +3576,7 @@ const signedNumber=new Intl.NumberFormat('en-US',{maximumFractionDigits:4,signDi
 function macroValue(key,value){
  if(!Number.isFinite(value))return '—'
  const formatter=['d7','d30','etf'].includes(key)?signedNumber:normalNumber
- return formatter.format(value)+defs[key][1]
+ return formatter.format(key==='ixic'?Math.round(value*100)/100:value)+defs[key][1]
 }
 let legendFocus=null
 function updateLegend(){
@@ -3697,6 +3698,15 @@ function openOverlays(i){
  byId('macro').querySelector('b').textContent=panels[i].tf+' · 叠加'
  byId('macro').showModal();byId('macro').scrollTop=0
 }
+const ixicCloseCache=new Map()
+function ixicClose(d){
+ if(!ixicCloseCache.has(d)){
+  const utc=Date.parse(d+'T20:00:00Z')
+  const hour=Number(nyParts.formatToParts(utc).find(p=>p.type==='hour').value)
+  ixicCloseCache.set(d,utc/1000+(16-hour)*3600)
+ }
+ return ixicCloseCache.get(d)
+}
 function drawOverlay(i){
  const p=panels[i]
  if(!p?.chart||!p.candles.length)return
@@ -3706,10 +3716,10 @@ function drawOverlay(i){
  for(const key of Object.keys(lineMap))if(!keys.has(key)){p.chart.removeSeries(lineMap[key]);delete lineMap[key]}
  for(const key of keys){
   if(!macro[key])continue
-  const line=lineMap[key]??=p.chart.addLineSeries({priceScaleId:'macro-'+key,lineWidth:2,lineStyle:defs[key][3],color:defs[key][2],lineType:key==='rate'?1:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:true,priceFormat:{type:'price',precision:3,minMove:.001}})
+  const line=lineMap[key]??=p.chart.addLineSeries({priceScaleId:'macro-'+key,lineWidth:2,lineStyle:defs[key][3],color:defs[key][2],lineType:key==='rate'||(key==='ixic'&&tfToSec(p.tf)<86400)?1:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:true,priceFormat:{type:'price',precision:3,minMove:.001}})
   line.priceScale().applyOptions({scaleMargins:{top:.18,bottom:.15}})
   let j=-1
-  const pts=macro[key].map(([d,v])=>[Date.parse(d)/1000,v]).sort((a,b)=>a[0]-b[0])
+  const pts=macro[key].map(([d,v])=>[key==='ixic'?ixicClose(d):Date.parse(d)/1000,key==='ixic'?Math.round(v*100)/100:v]).sort((a,b)=>a[0]-b[0])
   const bad=p.nonpositive[key]=[]
   line.setData(p.candles.map((b,n)=>{
    const end=Math.min(p.candles[n+1]?.time||Date.now()/1000,b.time+tfToSec(p.tf))
@@ -3730,6 +3740,7 @@ function refreshOverlay(p,i){
 }
 const guides = {
  oil:['美元/桶','日度，发布有滞后','美国库欣 WTI 原油现货价格，反映能源成本。','从 80 升至 85，每桶上涨 5 美元。','美国能源信息署 · FRED DCOILWTICO'],
+ ixic:['指数点','交易日收盘','纳斯达克综合指数，采用日收盘值。统一按美东 16:00 对齐，提前收市日也按此时间标记。休市沿用前收，盘中不实时变化。','从 20,000 点升至 20,200 点，上涨 1%。','Yahoo Finance · ^IXIC'],
  copper:['美元/磅','交易日','COMEX 铜期货近月连续报价，换月可能造成价格跳变。','从 4.50 升至 4.60，每磅上涨 0.10 美元。','Yahoo Finance · HG=F'],
  bei5:['年化百分比','交易日','5 年期美债名义收益率减去同期通胀保值债券实际收益率。包含风险及流动性溢价。','从 2.1% 升到 2.3%，上升 20 个基点。','圣路易斯联储 · FRED T5YIE'],
  hy:['基点（bp）','按基金披露日积累','iShares HYG 美国高收益公司债持仓的期权调整利差。利差扩大表示投资者要求更高的风险补偿。仅代表基金持仓，历史从 2026 年 12 月起。','从 300 升至 350 bp，利差扩大 0.5 个百分点。','iShares · HYG Option Adjusted Spread'],
@@ -3791,7 +3802,7 @@ function renderChoices(data) {
   row.querySelector('label span').firstChild.textContent=name
   row.querySelector('button').setAttribute('aria-label',name+'说明')
   const signed=['d7','d30','etf'].includes(key);
-  const format={maximumFractionDigits:4,signDisplay:signed?'exceptZero':'auto'};
+  const format={maximumFractionDigits:key==='ixic'?2:4,signDisplay:signed?'exceptZero':'auto'};
   row.querySelector('label small').textContent=point?point[1].toLocaleString('en-US',format)+unit+'  ·  '+point[0]:'暂无可用数据';
  }
 }
