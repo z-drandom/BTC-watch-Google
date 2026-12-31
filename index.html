@@ -542,8 +542,8 @@ dialog th{position:sticky;top:0;background:var(--tone-bg3,#243244);z-index:2}
 #choices input,#choices .axisNote{flex:none}
 #choices label>span:first-of-type{min-width:0}
 #choices .overlay-row{flex-wrap:wrap}
-#macroLegend:not([hidden]){display:flex;flex:none;align-items:center;flex-wrap:wrap;gap:3px 18px;padding:4px 14px;border-bottom:1px solid var(--tone-border,#283749);background:var(--tone-bg2,#111b27);color:var(--tone-text2,#a5b6cb);font-size:11px;line-height:16px;user-select:none}
-#macroLegend small{width:66px;color:var(--tone-text2,#94a7be);white-space:nowrap}
+
+
 .macro-item{display:inline-flex;gap:5px;align-items:center;white-space:nowrap;min-width:128px}
 .lineSample{display:inline-block;width:32px;height:2px;flex:none;background:currentColor;vertical-align:middle}
 .lineSample[data-style="1"]{background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px)}
@@ -558,21 +558,21 @@ dialog th{position:sticky;top:0;background:var(--tone-bg3,#243244);z-index:2}
 .macro-tags{position:absolute;inset:0;z-index:14;overflow:hidden;pointer-events:none}
 .macro-tags span{position:absolute;top:0;left:0;white-space:nowrap;line-height:17px;padding:0 5px;font-weight:600;font-size:11px;border-radius:4px;background:var(--tone-glass,#0c1522ef);border:1px solid color-mix(in srgb,currentColor 45%,transparent);font-variant-numeric:tabular-nums}
 @media(min-width:1800px){
- #macroLegend:not([hidden]),.macro-tags span{font-size:12px}
- #macroLegend:not([hidden]){padding:5px 14px}
+ .macro-tags span{font-size:12px}
+
 }
 @media(max-width:850px){
- #macroLegend:not([hidden]){gap:2px 10px;padding:3px 7px;font-size:10px;line-height:15px}
+
  .lineSample{width:22px}
  .macro-item{gap:3px}
- #macroLegend .macro-item{min-width:0}
- #macroLegend small{width:55px}
+
+
 }
 @media(max-width:520px){
- #macroLegend:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 5px;position:relative;padding:3px 6px}
- #macroLegend small{position:absolute;left:6px;top:3px;font-size:9px}
- #macroLegend .macro-item:first-of-type{grid-column:1/-1;margin-left:59px}
- #macroLegend .macro-item:is(.wal,.etf){grid-column:1/-1}
+
+
+
+
  #choices .overlay-row,#choices label{gap:6px}
  #choices label{font-size:12px}
  #choices .axisNote{padding:1px 3px;font-size:9px}
@@ -656,6 +656,13 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 .flowRead{top:20px;pointer-events:none;max-width:90%;white-space:pre-line}
 .ptb .tool.flowBtn{white-space:nowrap;flex:none}
 @media(max-width:500px){body:not(.news) .ptb{overflow-x:auto;scrollbar-width:none}}
+
+.panelLegend:not([hidden]){display:flex;align-items:center;flex:1 1 0;min-width:0;overflow-x:auto;gap:12px;scrollbar-width:none;white-space:nowrap;font:11px/20px system-ui;overscroll-behavior:contain;touch-action:pan-x;user-select:none}
+.panelLegend .macro-item{flex:none;min-width:0;gap:4px}
+.panelLegend .lineSample{width:21px}
+.panelLegend::-webkit-scrollbar{display:none}
+.news .panelLegend:not([hidden]){flex:0 0 24px;padding:0 9px;background:var(--bg2);border-bottom:1px solid var(--border)}
+@media(max-width:660px){.panelLegend:not([hidden]){font-size:10px;gap:8px}.panelLegend .lineSample{width:14px}.ptb:has(.panelLegend:not([hidden])) .pp{max-width:60px}}
 </style></head>
 <body>
 
@@ -676,7 +683,7 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 </div>
 
 
-<div id="macroLegend" role="group" aria-label="叠加指标图例" hidden></div>
+
 <div id="ind-bar">
   <button class="row-btn" id="merge-btn" onclick="toggleMergeLines()"
     title="归并同跨度趋势线：把大周期里的细线（红橙黄）移到更短周期显示成粗线（蓝青绿），每个跨度只保留最粗的那一根">⇣合并</button>
@@ -896,7 +903,7 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 <section>未平仓合约 OI 请在「叠加」中开启。<p id="flowStatus"></p></section>
 </dialog>
 <dialog id="macro"><div class="head"><b>叠加</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div>
-<p>勾选指标叠加到 K 线，点「说明」查看含义和单位。移动十字线查看该根 K 线对应的指标值，移开后显示最新值。各线独立缩放。纳指、原油、铜、美元指数和美联储总资产跟随主图切换对数，遇到非正值自动用线性。其余指标固定线性，利率每变动 25 个基点，在同一条线上对应相同高度。</p>
+<p>勾选指标叠加到 K 线，点「说明」查看含义和单位。图例位于本窗口顶部。≈ 表示两次观测间的连线值，非历史实测或当时已知的报价。目标利率按调整日连线，期间实际利率保持上次决定值。盘中品种优先用 5 分钟、小时数据，约半小时采集一次。各线独立缩放。纳指、原油、铜、美元指数和美联储总资产跟随主图切换对数，遇到非正值自动用线性。其余指标固定线性，利率每变动 25 个基点，在同一条线上对应相同高度。</p>
 <div id="choices"></div><p id="quality"></p>
 <details class="raw-help"><summary>之前打开的代码是什么？</summary>
 <p>原链接返回 JSON 格式的行情数据。网页把这些数字按时间画成折线。timestamp 是从 1970 年 1 月 1 日 UTC 零点起算的秒数，close 是对应时点的收盘价，交易时段内可能仍会变化。null 表示缺值。</p>
@@ -1150,7 +1157,7 @@ function headerTools(p,pi,tb,tf,log,inv,mg,pp,pcx){
  }
 }
 compactMenu.addEventListener('change',mountTools)
-const followsLog=new Set(['ixic','dxy','wal','oil','copper'])
+const followsLog=new Set(['ixic','dxy','wal','oil','cl','copper'])
 function useLog(p,key,range){
  if(!p.logMode||!followsLog.has(key))return false
  const bad=p.nonpositive?.[key]
@@ -3644,11 +3651,11 @@ byId('export').onclick=()=>{
  const a=node('a','');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(row=>row.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='BTC新闻审计.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 
-const marketKeys=['ixic','oil','copper','bei5','hy']
-const marketSources={ixic:'https://finance.yahoo.com/quote/%5EIXIC/history/',oil:'https://fred.stlouisfed.org/series/DCOILWTICO',copper:'https://finance.yahoo.com/quote/HG%3DF/history/',bei5:'https://fred.stlouisfed.org/series/T5YIE',hy:'https://www.ishares.com/us/products/239565/ishares-iboxx-high-yield-corporate-bond-etf'}
-const defs={oi:['OI · BTCUSDT 永续未平仓量',' BTC','#e7a6ff',1],ixic:['纳斯达克综合指数 · IXIC',' 点','#ffae82',0],oil:['WTI 原油现货',' 美元/桶','#ffd24a',0],copper:['铜价 · COMEX 铜期货',' 美元/磅','#37caff',3],bei5:['美国 5 年期通胀预期','%','#76ef90',2],hy:['高收益债信用利差 · HYG',' bp','#ff68bb',4],rate:['美国目标利率中点','%','#fafbff',0],dxy:['美元指数 DXY',' 点','#829aff',0],zq:['12 个月隐含利率','%','#ce8bff',3],d7:['预期变化 · 7 日',' bp','#32ebdf',1],d30:['预期变化 · 30 日',' bp','#ff9261',2],jan:['2027 年 1 月加息概率','%','#e4f955',4],y2:['2 年期美债','%','#ff7382',3],wal:['美联储总资产',' 百万美元','#47e3be',0],etf:['现货 BTC ETF 净流入',' 百万美元','#c2caff',2]}
+const marketKeys=['ixic','cl','oil','copper','bei5','hy']
+const marketSources={cl:'https://finance.yahoo.com/quote/CL%3DF/',dxy:'https://finance.yahoo.com/quote/DX-Y.NYB/',ixic:'https://finance.yahoo.com/quote/%5EIXIC/history/',oil:'https://fred.stlouisfed.org/series/DCOILWTICO',copper:'https://finance.yahoo.com/quote/HG%3DF/history/',bei5:'https://fred.stlouisfed.org/series/T5YIE',hy:'https://www.ishares.com/us/products/239565/ishares-iboxx-high-yield-corporate-bond-etf'}
+const defs={cl:['WTI 原油期货 · CL',' 美元/桶','#ff8a35',2],oi:['OI · BTCUSDT 永续未平仓量',' BTC','#e7a6ff',1],ixic:['纳斯达克综合指数 · IXIC',' 点','#ffae82',0],oil:['WTI 原油现货',' 美元/桶','#ffd24a',0],copper:['铜价 · COMEX 铜期货',' 美元/磅','#37caff',3],bei5:['美国 5 年期通胀预期','%','#76ef90',2],hy:['高收益债信用利差 · HYG',' bp','#ff68bb',4],rate:['美国目标利率中点','%','#fafbff',0],dxy:['美元指数 DXY',' 点','#829aff',0],zq:['12 个月隐含利率','%','#ce8bff',3],d7:['预期变化 · 7 日',' bp','#32ebdf',1],d30:['预期变化 · 30 日',' bp','#ff9261',2],jan:['2027 年 1 月加息概率','%','#e4f955',4],y2:['2 年期美债','%','#ff7382',3],wal:['美联储总资产',' 百万美元','#47e3be',0],etf:['现货 BTC ETF 净流入',' 百万美元','#c2caff',2]}
 const nightInks=Object.fromEntries(Object.entries(defs).map(([key,v])=>[key,v[2]]))
-const lightInks={oi:'#913396',ixic:'#bc4800',oil:'#986800',copper:'#0072b8',bei5:'#358000',hy:'#bd1075',rate:'#172238',dxy:'#3749c9',zq:'#8130c4',d7:'#00817e',d30:'#db5027',jan:'#696f00',y2:'#c22a50',wal:'#007657',etf:'#644e99'}
+const lightInks={cl:'#b64403',oi:'#913396',ixic:'#bc4800',oil:'#986800',copper:'#0072b8',bei5:'#358000',hy:'#bd1075',rate:'#172238',dxy:'#3749c9',zq:'#8130c4',d7:'#00817e',d30:'#db5027',jan:'#696f00',y2:'#c22a50',wal:'#007657',etf:'#644e99'}
 function setInks(){
  for(const [k,v] of Object.entries(defs)){
   v[2]=(dayView?lightInks:nightInks)[k]||nightInks[k]
@@ -3666,8 +3673,65 @@ const macroGroups=[
  ['商品与通胀、信用风险',marketKeys.filter(k=>k!=='ixic')]
 ]
 const macroKeys=macroGroups.flatMap(g=>g[1])
-const macroNames={oi:'OI',ixic:'纳指',oil:'WTI 原油',copper:'COMEX 铜',bei5:'5年通胀预期',hy:'HYG 利差',rate:'目标利率中点',dxy:'美元指数',y2:'2年美债',wal:'美联储资产',zq:'12个月隐含利率',d7:'预期变化7日',d30:'预期变化30日',etf:'BTC ETF净流入'}
-const legend=byId('macroLegend')
+const macroNames={cl:'WTI 期货',oi:'OI',ixic:'纳指',oil:'WTI 现货',copper:'COMEX 铜',bei5:'5年通胀预期',hy:'HYG 利差',rate:'目标利率中点',dxy:'美元指数',y2:'2年美债',wal:'美联储资产',zq:'12个月隐含利率',d7:'预期变化7日',d30:'预期变化30日',etf:'BTC ETF净流入'}
+let intraQuotes={}
+function overlayPoint(key){
+ const point=macro[key]?.at(-1),a=intraQuotes[key]?.at(-1)
+ if(a&&(!point||a[0]>=Date.parse(point[0])/1000))return [flowTime(a[0])+' 北京 · 盘中',a[1]]
+ return point
+}
+async function refreshIntraday(){
+ const url='intraday.json?v='+Math.floor(Date.now()/300000)
+ try{
+ const obj=await getJson('./'+url,14000).catch(()=>getJson('https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/'+url,14000))
+ for(const [key,sym] of Object.entries({cl:'CL=F',copper:'HG=F',dxy:'DX-Y.NYB',ixic:'^IXIC'})){
+  if(obj[key]?.symbol!==sym)continue
+  const rows=new Map()
+  for(const step of ['1h','5m'])for(const [t,v] of obj[key][step]||[]){
+   if(Number.isInteger(t)&&t>0&&t<=Date.now()/1000&&Number.isFinite(v))rows.set(t,v)
+  }
+  if(rows.size)intraQuotes[key]=flowSort(rows)
+ }
+ renderChoices(macro);drawMacro();updateLegend()
+ }catch{}
+}
+function overlayRows(key){
+ if(key==='oi')return fsBTC.interest
+ const fine=intraQuotes[key]||[],cutoff=fine[0]?.[0]??Infinity
+ const daily=macro[key].map(([d,v])=>[key==='ixic'?ixicClose(d):Date.parse(d)/1000,v]).filter(a=>a[0]<cutoff&&Number.isFinite(a[1])).sort((a,b)=>a[0]-b[0])
+ return daily.concat(fine)
+}
+function overlayData(p,key,pts,bad){
+ const out=p.candles.map(b=>({time:b.time})),approx=new Set()
+ ;(p.interpolated??={})[key]=approx
+ let j=-1,prev=-1
+ if(key==='rate')p.actualPolicy=new Map()
+ function set(i,v){out[i].value=v;if(v<=0)bad.push(i)}
+ for(let i=0;i<out.length;i++){
+  const end=flowEnd(p,i),before=j
+  while(j+1<pts.length&&pts[j+1][0]<(intraQuotes[key]?.length?end+.0001:end))j++
+  if(j<0)continue
+  const [t,v]=pts[j]
+  if(key==='rate')p.actualPolicy.set(out[i].time,v)
+  if(j===before||t<out[i].time&&key!=='rate'&&key!=='oi')continue
+  if(key==='oi'&&t<out[i].time-660)continue
+  if(prev>=0&&i>prev+1){
+   const span=out[i].time-out[prev].time
+   const maxGap=key==='rate'?Infinity:key==='oi'?Math.max(660,2*tfToSec(p.tf)):key==='wal'?15*86400:8*86400
+   if(span<=maxGap){
+    const start=out[prev].value
+    for(let n=prev+1;n<i;n++){
+     const u=(out[n].time-out[prev].time)/span
+     set(n,start+(v-start)*u);approx.add(out[n].time)
+    }
+   }
+  }
+  set(i,v);prev=i
+ }
+ if(key==='rate'&&prev>=0)for(let i=prev+1;i<out.length;i++)set(i,out[prev].value)
+ return out
+}
+
 function lineSample(key){
  const sample=document.createElement('i')
  sample.className='lineSample'
@@ -3675,7 +3739,7 @@ function lineSample(key){
  sample.setAttribute('aria-hidden','true')
  return sample
 }
-const legendItems=new Map()
+
 const normalNumber=new Intl.NumberFormat('en-US',{maximumFractionDigits:4})
 const signedNumber=new Intl.NumberFormat('en-US',{maximumFractionDigits:4,signDisplay:'exceptZero'})
 function macroValue(key,value){
@@ -3685,81 +3749,64 @@ function macroValue(key,value){
 }
 let legendFocus=null
 function updateLegend(){
- const owners=new Map()
+ if(legendFocus)clearReadings(legendFocus)
  panels.forEach((p,i)=>{
-  if(maximizedPi>=0&&maximizedPi!==i)return
-  for(const key of choicesFor(i)){
-   if(!owners.has(key))owners.set(key,[])
-   owners.get(key).push(p)
+  const host=byId('tb-'+i);if(!host)return
+  let bar=byId('panelLegend-'+i)
+  if(!bar){
+   bar=node('div','');bar.id='panelLegend-'+i;bar.className='panelLegend'
+   bar.setAttribute('role','group');bar.setAttribute('aria-label',p.tf+' 叠加图例')
+   bar.onwheel=e=>{if(!e.ctrlKey&&bar.scrollWidth>bar.clientWidth){bar.scrollLeft+=e.deltaY||e.deltaX;e.preventDefault();e.stopPropagation()}}
+   bar.ondblclick=e=>e.stopPropagation()
+   if(isNews)host.after(bar);else byId('mg-'+i).before(bar)
+  }
+  p.legendItems=new Map();p.legend=bar
+  bar.replaceChildren();const keys=choicesFor(i);bar.hidden=!keys.size
+  if(!keys.size)return
+  for(const key of keys){
+   const name=macroNames[key]||defs[key][0].replace(/^\d{4} 年 /,'').replaceAll(' ','')
+   const item=node('span',''),label=node('span',name),number=node('b','')
+   item.className='macro-item '+key;item.style.color=defs[key][2]
+   item.append(lineSample(key),label,number)
+   const point=overlayPoint(key),latest=macroValue(key,point?.[1])
+   const title=defs[key][0]+' · '+(point?.[0]||'暂无数据')+' · '+latest
+   item.title=title;number.textContent=latest
+   p.legendItems.set(key,{item,number,latest,title});bar.append(item)
   }
  })
- if(legendFocus)clearReadings(legendFocus)
- legendItems.clear()
- legend.replaceChildren()
- legend.hidden=!owners.size
- if(!owners.size)return
- const status=node('small','最新')
- legend.append(status)
- for(const key of macroKeys){
-  if(!owners.has(key))continue
-  const name=macroNames[key]||defs[key][0].replace(/^\d{4} 年 /,'').replaceAll(' ','')
-  const item=node('span',''),label=node('span',name),number=node('b','')
-  item.className='macro-item '+key
-  item.style.color=defs[key][2]
-  item.append(lineSample(key),label,number)
-  const point=macro[key]?.at(-1)
-  const latest=macroValue(key,point?.[1])
-  const title=defs[key][0]+' · '+(point?.[0]||'暂无数据')+' · '+latest+' · '+owners.get(key).map(p=>p.tf).join(' / ')
-  item.title=title
-  number.textContent=latest
-  legendItems.set(key,{item,number,latest,title,owners:owners.get(key)})
-  legend.append(item)
- }
 }
 function clearReadings(p){
  p.readTags?.replaceChildren()
  if(p!==legendFocus)return
  legendFocus=null
- if(!legendItems.size)return
- legend.firstChild.textContent='最新'
- legend.firstChild.title=''
- for(const {item,number,latest,title} of legendItems.values()){
-  item.classList.remove('other-window')
-  item.title=title
-  number.textContent=latest
+ for(const {item,number,latest,title} of p.legendItems?.values()||[]){
+  item.title=title;number.textContent=latest
  }
 }
 function readOverlays(p,pi,param){
- if(!legendItems.size)return
+ if(!p.legendItems?.size)return
  if(!param.point){clearReadings(p);return}
  if(legendFocus&&legendFocus!==p)clearReadings(legendFocus)
  legendFocus=p
- const status=legend.firstChild
  const when=param.time==null?'':fmtCNTime(param.time,tfToSec(p.tf))
- status.textContent=p.tf+' · 光标'
- status.title=when
- const tags=[]
- const box=byId('cw-'+pi)
- const W=box.clientWidth,H=box.clientHeight-25
- const showTags=W>=420&&H>=112
- for(const [key,{item,number,owners}] of legendItems){
-  const selected=owners.includes(p)
-  const line=selected&&p.overlayLines?.[key]
+ const tags=[],box=byId('cw-'+pi)
+ const W=box.clientWidth,H=box.clientHeight-25,showTags=W>=420&&H>=112
+ for(const [key,{item,number}] of p.legendItems){
+  const line=p.overlayLines?.[key]
   const value=line&&param.time!=null?param.seriesData?.get(line)?.value:undefined
-  const text=macroValue(key,value)
+  const estimated=p.interpolated?.[key]?.has(param.time)
+  const text=key==='rate'&&estimated?'实际 '+macroValue(key,p.actualPolicy.get(param.time)):(estimated?'≈':'')+macroValue(key,value)
   if(number.textContent!==text)number.textContent=text
-  item.classList.toggle('other-window',!selected)
-  item.title=defs[key][0]+' · '+(selected?(when||'无对应时间')+' · '+text:'当前窗口未叠加')
+  item.title=defs[key][0]+' · '+(when||'无对应时间')+' · '+text+(estimated?(key==='rate'?' · 线条仅连接调整日':' · 两次观测间的连线值，非实际报价'):'')
   if(showTags&&Number.isFinite(value)){
    const y=line.priceToCoordinate(value)
-   if(Number.isFinite(y)&&y>=0&&y<H)tags.push({key,y,text})
+   if(Number.isFinite(y)&&y>=0&&y<H)tags.push({key,y,text:key==='rate'&&estimated?'连线 ≈'+macroValue(key,value):text})
   }
  }
  if(!tags.length){p.readTags?.replaceChildren();return}
  if(!p.readTags){
   p.readTags=node('div','');p.readTags.className='macro-tags'
-  p.readTags.setAttribute('aria-hidden','true')
-  box.append(p.readTags)
+  p.readTags.setAttribute('aria-hidden','true');box.append(p.readTags)
  }
  const x=p.chart.timeScale().timeToCoordinate(param.time)??param.point.x
  paintReadings(p.readTags,tags,x,W,H)
@@ -3821,19 +3868,11 @@ function drawOverlay(i){
  for(const key of Object.keys(lineMap))if(!keys.has(key)){p.chart.removeSeries(lineMap[key]);delete lineMap[key]}
  for(const key of keys){
   if(!macro[key])continue
-  const line=lineMap[key]??=p.chart.addLineSeries({priceScaleId:'macro-'+key,lineWidth:2,lineStyle:defs[key][3],color:defs[key][2],lineType:key==='rate'||(key==='ixic'&&tfToSec(p.tf)<86400)?1:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:true,priceFormat:{type:'price',precision:3,minMove:.001}})
+  const line=lineMap[key]??=p.chart.addLineSeries({priceScaleId:'macro-'+key,lineWidth:2,lineStyle:defs[key][3],color:defs[key][2],lineType:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:true,priceFormat:{type:'price',precision:3,minMove:.001}})
   line.priceScale().applyOptions({scaleMargins:{top:.18,bottom:.15}})
   let j=-1
-  const pts=key==='oi'?fsBTC.interest:macro[key].map(([d,v])=>[key==='ixic'?ixicClose(d):Date.parse(d)/1000,key==='ixic'?Math.round(v*100)/100:v]).sort((a,b)=>a[0]-b[0])
   const bad=p.nonpositive[key]=[]
-  line.setData(p.candles.map((b,n)=>{
-   const end=flowEnd(p,n)
-   while(j+1<pts.length&&pts[j+1][0]<end)j++
-   if(key==='oi')return j>=0&&end-pts[j][0]<=660?{time:b.time,value:pts[j][1]}:{time:b.time}
-   if(j<0||key!=='rate'&&b.time-pts[j][0]>(key==='wal'||marketKeys.includes(key)?10:4)*86400||!Number.isFinite(pts[j][1]))return {time:b.time}
-   if(pts[j][1]<=0)bad.push(n)
-   return {time:b.time,value:pts[j][1]}
-  }))
+  line.setData(overlayData(p,key,overlayRows(key),bad))
  }
  syncOverlayAxes(i)
  if(active===i&&byId('macro').open)axisNotes()
@@ -3845,14 +3884,15 @@ function refreshOverlay(p,i){requestFlow();
  if(p.overlayStamp!==p.candles?.at(-1)?.time)drawOverlay(i)
 }
 const guides = {
+ cl:['美元/桶','5 分钟及小时','WTI 连续期货，换月时可能跳变。与现货分开显示。','80 到 81 为上涨 1 美元/桶。','Yahoo Finance · CL=F'],
  oi:['BTC','历史 5 分钟，最新值约每分钟刷新','币安 BTCUSDT U 本位永续未平仓量，历史缺口留空。','从 10 万 BTC 变为 11 万 BTC，增加 1 万 BTC。','币安 USDⓈ-M · sumOpenInterest'],
  oil:['美元/桶','日度，发布有滞后','美国库欣 WTI 原油现货价格，反映能源成本。','从 80 升至 85，每桶上涨 5 美元。','美国能源信息署 · FRED DCOILWTICO'],
- ixic:['指数点','交易日收盘','纳斯达克综合指数，采用日收盘值。统一按美东 16:00 对齐，提前收市日也按此时间标记。休市沿用前收，盘中不实时变化。','从 20,000 点升至 20,200 点，上涨 1%。','Yahoo Finance · ^IXIC'],
- copper:['美元/磅','交易日','COMEX 铜期货近月连续报价，换月可能造成价格跳变。','从 4.50 升至 4.60，每磅上涨 0.10 美元。','Yahoo Finance · HG=F'],
+ ixic:['指数点','5 分钟、小时和日线','纳斯达克综合指数，盘中按实际采样时间。历史日收盘按美东 16:00 对齐。','从 20,000 点升至 20,200 点，上涨 1%。','Yahoo Finance · ^IXIC'],
+ copper:['美元/磅','5 分钟、小时和日线','COMEX 铜期货近月连续报价，换月可能造成价格跳变。','从 4.50 升至 4.60，每磅上涨 0.10 美元。','Yahoo Finance · HG=F'],
  bei5:['年化百分比','交易日','5 年期美债名义收益率减去同期通胀保值债券实际收益率。包含风险及流动性溢价。','从 2.1% 升到 2.3%，上升 20 个基点。','圣路易斯联储 · FRED T5YIE'],
  hy:['基点（bp）','按基金披露日积累','iShares HYG 美国高收益公司债持仓的期权调整利差。利差扩大表示投资者要求更高的风险补偿。仅代表基金持仓，历史从 2026 年 12 月起。','从 300 升至 350 bp，利差扩大 0.5 个百分点。','iShares · HYG Option Adjusted Spread'],
  rate:['年利率（%）','按生效日变化','美联储给联邦基金利率设定一个目标区间。这条线取上下限的中点，代表当前政策水平。','目标区间 4.00% 到 4.25% 时，中点为 4.125%。实际隔夜成交利率可以偏离中点。','美联储 · FRED 的 DFEDTARU 和 DFEDTARL 分别是上限与下限。'],
- dxy:['指数点','每日','美元指数衡量美元相对欧元、日元等 6 种货币的强弱。线上升代表美元相对这组货币走强。','从 100 点升到 102 点，美元指数上涨 2%。这不代表美元对每种货币都升值 2%。','ICE 美元指数 · 行情代码 DX-Y.NYB。'],
+ dxy:['指数点','5 分钟、小时和日线','美元指数衡量美元相对欧元、日元等 6 种货币的强弱。线上升代表美元相对这组货币走强。','从 100 点升到 102 点，美元指数上涨 2%。这不代表美元对每种货币都升值 2%。','ICE 美元指数 · 行情代码 DX-Y.NYB。'],
  zq:['年利率（%）','交易日','用 12 个月后交割的联邦基金期货价格，推算市场对交割月平均有效联邦基金利率的预期。它会随交易变化。','若合约报 95.30，用 100 减去 95.30，得到 4.70%。这反映交割月的平均利率预期，不能当作某次会议的决定。','CME 30 天联邦基金期货 · ZQ 是品种代码。每月滚动切换合约。'],
  d7:['基点（bp）','交易日','比较同一份期货合约今天与 7 个自然日前的隐含利率。正值表示预期上调，负值表示预期下调。','从 4.50% 到 4.70% 记为 +20 bp。即使美联储没有开会，这条线也会变。','由联邦基金期货计算。遇休市向前找最多 3 天，缺数据留空。'],
  d30:['基点（bp）','交易日','比较同一份期货合约今天与 30 个自然日前的隐含利率，用来看近一个月的方向。','若 30 日为 +25 bp、7 日为 −10 bp，表示一个月累计上调 25 个基点，最近一周回落了 10 个基点。','由联邦基金期货计算。1 bp 等于 0.01 个百分点。遇休市向前找最多 3 天。'],
@@ -3873,7 +3913,7 @@ function renderChoices(data) {
   }
   for(const key of keys){
   const [name,unit,color]=defs[key]
-  const point=data[key].at(-1);
+  const point=overlayPoint(key);
   let row=byId('choice-'+key);
   if(!row){
    row=node('div','');row.id='choice-'+key;row.className='overlay-row';
@@ -3881,7 +3921,7 @@ function renderChoices(data) {
    input.type='checkbox';input.checked=enabled.has(key);
    input.onchange=()=>{
     if(input.checked)enabled.add(key);else enabled.delete(key);
-    localStorage[overlayKey(active)]=JSON.stringify([...enabled]);drawOverlay(active);axisNotes();updateLegend();if(key==='oi'&&input.checked)flowStart();
+    localStorage[overlayKey(active)]=JSON.stringify([...enabled]);drawOverlay(active);axisNotes();updateLegend();if(isNews)resizeAll();if(key==='oi'&&input.checked)flowStart();
    };
    const badge=node('span','');badge.className='axisNote'
    title.append(node('small',''));label.append(input,lineSample(key),title,badge);label.style.color=color;
@@ -3916,6 +3956,7 @@ function renderChoices(data) {
 
 }
 async function refreshMarkets(){
+ refreshIntraday();
  const suffix='markets.json?v='+Math.floor(Date.now()/300000)
  const feeds=await Promise.allSettled(['./','https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/'].map(root=>getJson(root+suffix,10000)))
  let changed=false
