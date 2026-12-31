@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/ https://fapi.binance.com wss://fstream.binance.com https://query1.finance.yahoo.com https://finnhub.io; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com/z-drandom/BTC-watch-Google/main/ https://fapi.binance.com wss://fstream.binance.com https://data-api.binance.vision https://query1.finance.yahoo.com https://finnhub.io; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#151e2a">
 <script>
@@ -643,6 +643,19 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
  @media(min-width:450px){.news:not(.hide-news):not(.equity) #hdr #bulletin,.news.equity #hdr #fresh{display:block;max-width:95px;overflow:hidden;text-overflow:ellipsis}}
 }
 @media(max-width:380px){#hdr #asset{max-width:99px;font-size:10px}#hdr #lp{font-size:13px}#hdr #pc{font-size:9px;padding:2px 3px}#hdr #actions button{font-size:10px;padding:4px 3px}}
+
+#flowDialog{width:min(440px,94vw);max-height:85dvh;background:var(--bg2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:0 15px 12px;font:13px/1.55 system-ui}
+#flowDialog section{padding:10px 0;border-top:1px solid var(--border)}
+#flowDialog label{font-weight:650;cursor:pointer}#flowDialog p{font-size:12px;color:var(--text2);margin:4px 0}
+#flowDialog select,#flowDialog button{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:4px;border-radius:5px}
+#flowDialog input[type=file]{max-width:78%}
+.flowPane{position:relative;flex:0 0 clamp(52px,17%,130px);border-top:1px solid var(--border);overflow:hidden;touch-action:pan-y}
+.flowPane canvas,.flowLayer{position:absolute;inset:0;width:100%;height:100%}
+.flowLayer{pointer-events:none;z-index:7}
+.flowPane button,.flowRead{position:absolute;top:1px;right:3px;color:var(--text);background:var(--bg2);font:11px/16px system-ui;border:0;cursor:pointer;z-index:10}
+.flowRead{top:20px;pointer-events:none;max-width:90%;white-space:pre-line}
+.ptb .tool.flowBtn{white-space:nowrap;flex:none}
+@media(max-width:500px){body:not(.news) .ptb{overflow-x:auto;scrollbar-width:none}}
 </style></head>
 <body>
 
@@ -866,6 +879,22 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 </div>
 
 <dialog id="archive"><div class="head"><b>BTC 大事记</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="years"></div><p id="archiveInfo"></p><div id="pastEvents"></div></dialog>
+<dialog id="flowDialog">
+<div class="head"><b>BTC 市场指标</b><button onclick="this.closest('dialog').close()">完成</button></div>
+<section><label><input type="checkbox" id="flowC"> 主动买卖累计差额 · CVD</label>
+<p>现货蓝实线，永续橙虚线，单位 BTC。按小时累计，缺失后重新起算。细周期可用实时分钟数据。</p>
+起点 <select id="flowBase"><option value="view">可见区左端</option><option value="day">每天 UTC 零点</option><option value="all">可用数据首条</option></select></section>
+<section><label><input type="checkbox" id="flowR"> 实际波动率 · RV</label>
+<select id="flowDays"><option>7</option><option>30</option><option>60</option></select> 天
+<p>永续小时收盘价的对数收益标准差，按 365 天年化。只用完整窗口。</p></section>
+<section><label><input type="checkbox" id="flowD"> 永续订单簿深度</label>
+<select id="flowPct"><option>1</option><option>2</option><option>5</option></select> %
+<p>绿色买单，红色卖单。历史约每 15 分钟取样，中价由内层档估算。实时每侧最多 1000 档，未覆盖区域留空。缩小周期时显示每根 K 线结束前最近快照。</p></section>
+<section><label><input type="checkbox" id="flowU"> 链上持仓成本分布 · URPD</label>
+<p>右侧横条，点击查看 BTC 和占比。基于最后移动时的价格，非实际买入成本。仅导入本地完整快照，CSV 两列 price,btc，或 JSON 数组 [[价格,数量],…]。请使用美元价格和 BTC 数量。</p>
+<input type="file" id="flowFile" accept=".csv,.json"> <button id="flowClear">清除</button><p id="flowMsg"></p></section>
+<section>未平仓合约 OI 请在「叠加」中开启。<p id="flowStatus"></p></section>
+</dialog>
 <dialog id="macro"><div class="head"><b>叠加</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div>
 <p>勾选指标叠加到 K 线，点「说明」查看含义和单位。移动十字线查看该根 K 线对应的指标值，移开后显示最新值。各线独立缩放。纳指、原油、铜、美元指数和美联储总资产跟随主图切换对数，遇到非正值自动用线性。其余指标固定线性，利率每变动 25 个基点，在同一条线上对应相同高度。</p>
 <div id="choices"></div><p id="quality"></p>
@@ -1089,6 +1118,7 @@ function headerTools(p,pi,tb,tf,log,inv,mg,pp,pcx){
  log.setAttribute('aria-pressed',String(p.logMode))
  log.classList.toggle('on',p.logMode)
  const b=tool('叠加',()=>openOverlays(pi));b.id='overlay-'+pi
+ const flowBtn=tool('指标',()=>openFlow(pi));flowBtn.id='flowBtn-'+pi;flowBtn.classList.add('flowBtn');flowBtn.title='CVD · RV · 深度 · URPD'
  if(isNews){
   byId('newsTools')?.remove()
   const box=node('div','');box.id='newsTools'
@@ -1110,11 +1140,12 @@ function headerTools(p,pi,tb,tf,log,inv,mg,pp,pcx){
   },{passive:false})
   const tools=node('div','');tools.id='eventTools'
   const hide=tool(hideNews?'显示新闻':'隐藏新闻',toggleNewsLines);hide.id='hideNews'
+  if(!equity)tools.append(flowBtn)
   tools.append(tool('大事记',showArchive),hide)
   tb.append(nav,tools,mg,pp)
   requestAnimationFrame(()=>syncPeriods(p,true))
  }else{
-  tb.append(tf,log,inv,b,mg,pp,pcx)
+  tb.append(tf,log,inv,b,...(equity?[]:[flowBtn]),mg,pp,pcx)
   if(equity&&['8h','12h'].includes(p.tf))tb.append(node('small','单交易时段'))
  }
 }
@@ -1519,10 +1550,10 @@ function drawVPVR(pi){
     const y=Math.min(yBot,yTop),bH=Math.max(1,Math.abs(yBot-yTop)-1);
     const bW=vols[r]/maxV*barMaxW;
     ctx.fillStyle=lowRows.has(r)?'rgba(239,83,80,.6)':'rgba(41,98,255,.2)';
-    ctx.fillRect(rightEdge-bW,y,bW,bH);
+    ctx.fillRect(p.flow?.U&&flowSnap?0:rightEdge-bW,y,bW,bH);
   }
 }
-function schedVPVR(pi){
+function schedVPVR(pi){requestFlow();
   const p=panels[pi];if(!p)return;
   if(p._vraf)cancelAnimationFrame(p._vraf);
   p._vraf=requestAnimationFrame(()=>drawVPVR(pi));
@@ -1745,7 +1776,7 @@ async function loadPanel(pi){
   p.histMode=false;   // 重新加载=回到实时模式
   cw.innerHTML=`<div class="ldg" id="ldg-${pi}"><div class="sp"></div>加载中...</div>`;
   try{
-    const candles=await loadData(p)
+    flowMount(pi);const candles=await loadData(p)
     if(token!==p.token||panels[pi]!==p)return
     if(!candles.length&&equity){byId('ldg-'+pi).textContent='美股暂无逐秒数据 · 请选 1m';return}
     if(!candles.length&&p.tf!=='1s')throw Error('等待行情')
@@ -1791,7 +1822,7 @@ async function loadPanel(pi){
       }
     });
     cw.onmouseenter=()=>{syncActivePi=pi;p.hovering=true;};
-    cw.onmouseleave=()=>{p.crossY=null;clearReadings(p);
+    cw.onmouseleave=()=>{p.crossY=null;p.flowX=null;requestFlow();clearReadings(p);
       p.hovering=false;
       document.getElementById(`tlab-${pi}`)?.style.setProperty('display','none');
       document.getElementById(`plab-${pi}`)?.style.setProperty('display','none');
@@ -1802,7 +1833,7 @@ async function loadPanel(pi){
     p.chart.subscribeCrosshairMove(param=>onCross(pi,param));
     document.getElementById(`ldg-${pi}`)?.remove();
     updatePP(pi);subKline(pi);schedVPVR(pi);syncViewBtns(pi);updateSyncLines();ffPaintPanels();
-    panelReady(p,pi);ensureIndDepth(pi); // 大周期指标自动补历史（后台进行，不阻塞显示）
+    panelReady(p,pi);ensureIndDepth(pi);flowStart(); // 大周期指标自动补历史（后台进行，不阻塞显示）
   }catch(e){
     if(token!==p.token||panels[pi]!==p)return
     const l=byId('ldg-'+pi);if(l)l.textContent='加载失败 · '+e.message;console.error(e)
@@ -2204,7 +2235,7 @@ function updatePP(pi){
   if(el){const move=(last.close/last.open-1)*100
     el.textContent=move.toLocaleString('en-US',{signDisplay:'exceptZero',minimumFractionDigits:2,maximumFractionDigits:2})+'%';el.style.color=last.close>=last.open?'var(--green)':'var(--red)';el.style.fontSize='10px';}
 }
-function onCross(pi,param){
+function onCross(pi,param){if(panels[pi])panels[pi].flowX=param.point?param.logical:null;requestFlow();
   const p=panels[pi];
   const lab=document.getElementById(`tlab-${pi}`);
   if(lab){
@@ -3615,9 +3646,9 @@ byId('export').onclick=()=>{
 
 const marketKeys=['ixic','oil','copper','bei5','hy']
 const marketSources={ixic:'https://finance.yahoo.com/quote/%5EIXIC/history/',oil:'https://fred.stlouisfed.org/series/DCOILWTICO',copper:'https://finance.yahoo.com/quote/HG%3DF/history/',bei5:'https://fred.stlouisfed.org/series/T5YIE',hy:'https://www.ishares.com/us/products/239565/ishares-iboxx-high-yield-corporate-bond-etf'}
-const defs={ixic:['纳斯达克综合指数 · IXIC',' 点','#ffae82',0],oil:['WTI 原油现货',' 美元/桶','#ffd24a',0],copper:['铜价 · COMEX 铜期货',' 美元/磅','#37caff',3],bei5:['美国 5 年期通胀预期','%','#76ef90',2],hy:['高收益债信用利差 · HYG',' bp','#ff68bb',4],rate:['美国目标利率中点','%','#fafbff',0],dxy:['美元指数 DXY',' 点','#829aff',0],zq:['12 个月隐含利率','%','#ce8bff',3],d7:['预期变化 · 7 日',' bp','#32ebdf',1],d30:['预期变化 · 30 日',' bp','#ff9261',2],jan:['2027 年 1 月加息概率','%','#e4f955',4],y2:['2 年期美债','%','#ff7382',3],wal:['美联储总资产',' 百万美元','#47e3be',0],etf:['现货 BTC ETF 净流入',' 百万美元','#c2caff',2]}
+const defs={oi:['OI · BTCUSDT 永续未平仓量',' BTC','#e7a6ff',1],ixic:['纳斯达克综合指数 · IXIC',' 点','#ffae82',0],oil:['WTI 原油现货',' 美元/桶','#ffd24a',0],copper:['铜价 · COMEX 铜期货',' 美元/磅','#37caff',3],bei5:['美国 5 年期通胀预期','%','#76ef90',2],hy:['高收益债信用利差 · HYG',' bp','#ff68bb',4],rate:['美国目标利率中点','%','#fafbff',0],dxy:['美元指数 DXY',' 点','#829aff',0],zq:['12 个月隐含利率','%','#ce8bff',3],d7:['预期变化 · 7 日',' bp','#32ebdf',1],d30:['预期变化 · 30 日',' bp','#ff9261',2],jan:['2027 年 1 月加息概率','%','#e4f955',4],y2:['2 年期美债','%','#ff7382',3],wal:['美联储总资产',' 百万美元','#47e3be',0],etf:['现货 BTC ETF 净流入',' 百万美元','#c2caff',2]}
 const nightInks=Object.fromEntries(Object.entries(defs).map(([key,v])=>[key,v[2]]))
-const lightInks={ixic:'#bc4800',oil:'#986800',copper:'#0072b8',bei5:'#358000',hy:'#bd1075',rate:'#172238',dxy:'#3749c9',zq:'#8130c4',d7:'#00817e',d30:'#db5027',jan:'#696f00',y2:'#c22a50',wal:'#007657',etf:'#644e99'}
+const lightInks={oi:'#913396',ixic:'#bc4800',oil:'#986800',copper:'#0072b8',bei5:'#358000',hy:'#bd1075',rate:'#172238',dxy:'#3749c9',zq:'#8130c4',d7:'#00817e',d30:'#db5027',jan:'#696f00',y2:'#c22a50',wal:'#007657',etf:'#644e99'}
 function setInks(){
  for(const [k,v] of Object.entries(defs)){
   v[2]=(dayView?lightInks:nightInks)[k]||nightInks[k]
@@ -3628,13 +3659,14 @@ function setInks(){
 setInks()
 let macro={},enabled=new Set(),active=0
 const macroGroups=[
+ ...(equity?[]:[['合约持仓',['oi']]]),
  ['长期指标',['rate','dxy','y2','wal']],
  ['短期指标',['zq','d7','d30','jan','etf']],
  ['美股指数',['ixic']],
  ['商品与通胀、信用风险',marketKeys.filter(k=>k!=='ixic')]
 ]
 const macroKeys=macroGroups.flatMap(g=>g[1])
-const macroNames={ixic:'纳指',oil:'WTI 原油',copper:'COMEX 铜',bei5:'5年通胀预期',hy:'HYG 利差',rate:'目标利率中点',dxy:'美元指数',y2:'2年美债',wal:'美联储资产',zq:'12个月隐含利率',d7:'预期变化7日',d30:'预期变化30日',etf:'BTC ETF净流入'}
+const macroNames={oi:'OI',ixic:'纳指',oil:'WTI 原油',copper:'COMEX 铜',bei5:'5年通胀预期',hy:'HYG 利差',rate:'目标利率中点',dxy:'美元指数',y2:'2年美债',wal:'美联储资产',zq:'12个月隐含利率',d7:'预期变化7日',d30:'预期变化30日',etf:'BTC ETF净流入'}
 const legend=byId('macroLegend')
 function lineSample(key){
  const sample=document.createElement('i')
@@ -3792,11 +3824,12 @@ function drawOverlay(i){
   const line=lineMap[key]??=p.chart.addLineSeries({priceScaleId:'macro-'+key,lineWidth:2,lineStyle:defs[key][3],color:defs[key][2],lineType:key==='rate'||(key==='ixic'&&tfToSec(p.tf)<86400)?1:0,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:true,priceFormat:{type:'price',precision:3,minMove:.001}})
   line.priceScale().applyOptions({scaleMargins:{top:.18,bottom:.15}})
   let j=-1
-  const pts=macro[key].map(([d,v])=>[key==='ixic'?ixicClose(d):Date.parse(d)/1000,key==='ixic'?Math.round(v*100)/100:v]).sort((a,b)=>a[0]-b[0])
+  const pts=key==='oi'?fsBTC.interest:macro[key].map(([d,v])=>[key==='ixic'?ixicClose(d):Date.parse(d)/1000,key==='ixic'?Math.round(v*100)/100:v]).sort((a,b)=>a[0]-b[0])
   const bad=p.nonpositive[key]=[]
   line.setData(p.candles.map((b,n)=>{
-   const end=Math.min(p.candles[n+1]?.time||Date.now()/1000,b.time+tfToSec(p.tf))
+   const end=flowEnd(p,n)
    while(j+1<pts.length&&pts[j+1][0]<end)j++
+   if(key==='oi')return j>=0&&end-pts[j][0]<=660?{time:b.time,value:pts[j][1]}:{time:b.time}
    if(j<0||key!=='rate'&&b.time-pts[j][0]>(key==='wal'||marketKeys.includes(key)?10:4)*86400||!Number.isFinite(pts[j][1]))return {time:b.time}
    if(pts[j][1]<=0)bad.push(n)
    return {time:b.time,value:pts[j][1]}
@@ -3808,10 +3841,11 @@ function drawOverlay(i){
  if(isNews)scheduleMarkers()
 }
 function drawMacro(){panels.forEach((_,i)=>drawOverlay(i))}
-function refreshOverlay(p,i){
+function refreshOverlay(p,i){requestFlow();
  if(p.overlayStamp!==p.candles?.at(-1)?.time)drawOverlay(i)
 }
 const guides = {
+ oi:['BTC','历史 5 分钟，最新值约每分钟刷新','币安 BTCUSDT U 本位永续未平仓量，历史缺口留空。','从 10 万 BTC 变为 11 万 BTC，增加 1 万 BTC。','币安 USDⓈ-M · sumOpenInterest'],
  oil:['美元/桶','日度，发布有滞后','美国库欣 WTI 原油现货价格，反映能源成本。','从 80 升至 85，每桶上涨 5 美元。','美国能源信息署 · FRED DCOILWTICO'],
  ixic:['指数点','交易日收盘','纳斯达克综合指数，采用日收盘值。统一按美东 16:00 对齐，提前收市日也按此时间标记。休市沿用前收，盘中不实时变化。','从 20,000 点升至 20,200 点，上涨 1%。','Yahoo Finance · ^IXIC'],
  copper:['美元/磅','交易日','COMEX 铜期货近月连续报价，换月可能造成价格跳变。','从 4.50 升至 4.60，每磅上涨 0.10 美元。','Yahoo Finance · HG=F'],
@@ -3847,7 +3881,7 @@ function renderChoices(data) {
    input.type='checkbox';input.checked=enabled.has(key);
    input.onchange=()=>{
     if(input.checked)enabled.add(key);else enabled.delete(key);
-    localStorage[overlayKey(active)]=JSON.stringify([...enabled]);drawOverlay(active);axisNotes();updateLegend();
+    localStorage[overlayKey(active)]=JSON.stringify([...enabled]);drawOverlay(active);axisNotes();updateLegend();if(key==='oi'&&input.checked)flowStart();
    };
    const badge=node('span','');badge.className='axisNote'
    title.append(node('small',''));label.append(input,lineSample(key),title,badge);label.style.color=color;
@@ -3893,7 +3927,7 @@ async function refreshMarkets(){
  }
  if(changed){renderChoices(macro);drawMacro();updateLegend()}
 }
-function displayMacro(data){
+function displayMacro(data){data.oi=macro.oi||[];
  for(const k of marketKeys)data[k]??=[]
  macro=data
  for(const n of [7,30]){
@@ -3995,5 +4029,295 @@ themeControl.addEventListener('change',()=>{
 })
 watchMedia.addEventListener('change',()=>{if(watchMode==='auto')changeWatchTheme('auto')})
 window.addEventListener('storage',e=>{if(e.key===watchKey||e.key===null)changeWatchTheme(readWatchTheme())})
+
+// BTC studies. Timestamps are seconds; kline rows are keyed by open time.
+const fsBTC={spot:new Map(),perp:new Map(),oi:new Map(),book:new Map(),ms:new Map(),mp:new Map(),interest:[],bands:[],rev:0}
+let flowSnap=null,flowOwner=0,flowFrame=0
+function flowPrefs(i){
+ const p=panels[i];if(!p.flow){try{p.flow=JSON.parse(localStorage['btcStudies3:'+i]||'{}')}catch{p.flow={}}}
+ return p.flow
+}
+function flowEnd(p,n){
+ let t=p.candles[n].time,e=t+tfToSec(p.tf)
+ if(p.tf.endsWith('M')){const d=new Date(t*1000);d.setUTCMonth(d.getUTCMonth()+parseInt(p.tf));e=d/1000}
+ return Math.min(e,p.candles[n+1]?.time||Infinity,Date.now()/1000)
+}
+function flowIndex(rows,t){
+ let l=0,h=rows.length
+ while(l<h){let m=(l+h)>>1;if(rows[m][0]<=t)l=m+1;else h=m}
+ return l-1
+}
+function flowSort(map){return [...map].sort((a,b)=>a[0]-b[0])}
+function flowTime(t){return new Date(t*1000).toLocaleString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'})}
+function flowSeries(map,step){
+ let sum=0,prev=0,start=0
+ return flowSort(map).map(([t,[delta,close]])=>{
+  if(t!==prev+step){sum=0;start=t}
+  prev=t;sum+=delta;return [t+step,sum,close,start,delta]
+ })
+}
+function flowRV(rows,days){
+ const N=24*days,rv=[];let sum=0,sq=0,buf=[]
+ for(let i=1;i<rows.length;i++){
+  const a=rows[i-1],b=rows[i]
+  if(b[0]-a[0]!==3600){buf=[];sum=sq=0;continue}
+  const r=Math.log(b[2]/a[2]);buf.push(r);sum+=r;sq+=r*r
+  if(buf.length>N){const x=buf.shift();sum-=x;sq-=x*x}
+  if(buf.length===N)rv.push([b[0],100*Math.sqrt(Math.max(0,sq-sum*sum/N)*8760/(N-1))])
+ }
+ return rv
+}
+function flowFinish(){
+ const s=fsBTC
+ for(const k of ['spot','perp','ms','mp'])s[k+'Rows']=flowSeries(s[k],k.startsWith('m')?60:3600)
+ s.rv={};s.interest=flowSort(s.oi);s.bands=flowSort(s.book);s.rev++
+ macro.oi=s.interest.slice(-1).map(([t,v])=>[flowTime(t)+' 北京',v])
+ renderChoices(macro);panels.forEach((p,i)=>{if(choicesFor(i).has('oi'))drawOverlay(i)})
+ updateLegend();flowInfo();requestFlow()
+}
+async function flowJSON(url){
+ const res=await fetch(url,{signal:AbortSignal.timeout(12000),credentials:'omit'})
+ if(!res.ok)throw Error(res.status)
+ return res.json()
+}
+const flowAPI='https://fapi.binance.com/fapi/v1/'
+async function flowK(k,spot,fine){
+ const s=fsBTC,step=fine?60:3600,now=Date.now()/1000
+ const count=s[k+'Rows']?.at(-1)?.[0]||0
+ const limit=Math.min(1000,Math.max(4,Math.ceil((now-count)/step)+2))
+ const rows=await flowJSON((spot?'https://data-api.binance.vision/api/v3/':flowAPI)+'klines?symbol=BTCUSDT&interval='+(fine?'1m':'1h')+'&limit='+limit)
+ for(const a of rows)if(a[6]<Date.now()&&+a[4]>0&&Number.isFinite(2*a[9]-a[5]))s[k].set(a[0]/1000,[2*a[9]-a[5],+a[4]])
+ if(fine&&s[k].size>3000)for(const t of s[k].keys())if(t<now-172800)s[k].delete(t)
+}
+function flowUses(k){return !equity&&panels.some((p,i)=>k==='oi'?choicesFor(i).has('oi'):flowPrefs(i)[k])}
+async function flowStart(){
+ if(equity||document.hidden||!['C','R','D','oi'].some(flowUses))return
+ const s=fsBTC
+ if(!s.cache||Date.now()-s.at>1800000){
+  s.at=Date.now();s.cache=flowJSON('./btc-flow.json?hour='+Math.floor(Date.now()/3600000)).then(data=>{
+   for(const k of ['spot','perp','oi','book'])for(const [t,v] of data[k])s[k].set(t,v)
+   flowFinish()
+  }).catch(()=>{s.cache=null})
+ }
+ if(flowUses('D'))flowDepth()
+ await s.cache
+ if(s.busy){s.again=true;return}
+ s.busy=true
+ try{
+ const jobs=[],cv=flowUses('C'),fine=panels.some((p,i)=>flowPrefs(i).C&&tfToSec(p.tf)<3600)
+ function add(k,f){if(Date.now()-(s['last'+k]||0)>30000){s['last'+k]=Date.now();jobs.push(f())}}
+ if(cv||flowUses('R'))add('perp',()=>flowK('perp',false,false))
+ if(cv)add('spot',()=>flowK('spot',true,false))
+ if(fine){add('ms',()=>flowK('ms',true,true));add('mp',()=>flowK('mp',false,true))}
+ if(flowUses('oi'))add('oi',async()=>{
+  await Promise.allSettled([flowJSON('https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=5m&limit=500').then(rows=>{
+   for(const a of rows)if(+a.sumOpenInterest>0)s.oi.set(a.timestamp/1000,+a.sumOpenInterest)
+  }),flowJSON(flowAPI+'openInterest?symbol=BTCUSDT').then(a=>{if(+a.openInterest>0)s.oi.set(a.time/1000,+a.openInterest)})])
+ })
+ if(jobs.length){await Promise.allSettled(jobs);flowFinish()}
+ }finally{s.busy=false;if(s.again){s.again=false;flowStart()}}
+}
+async function flowDepth(){
+ const s=fsBTC
+ if(document.hidden||!flowUses('D')||Date.now()-(s.dep||0)<14000)return
+ s.dep=Date.now()
+ try{
+ const d=await flowJSON(flowAPI+'depth?symbol=BTCUSDT&limit=1000'),mid=(+d.bids[0][0]+ +d.asks[0][0])/2
+ const bins=[]
+ for(const side of [-1,1]){
+  const rows=side<0?d.bids:d.asks;let sum=0,j=0
+  for(let n=1;n<=100;n++){
+   const pct=n/20
+   if(side*(rows.at(-1)[0]/mid-1)*100<pct)break
+   while(j<rows.length&&side*(rows[j][0]/mid-1)*100<=pct)sum+= +rows[j++][1]
+   bins.push([side*pct,sum])
+  }
+ }
+ if(bins.length&&d.T){for(const [t,b] of s.book)if(b[2]&&t<d.T/1000-21600)s.book.delete(t);s.book.set(d.T/1000,[mid,bins,true]);s.bands=flowSort(s.book);requestFlow();flowInfo()}
+ }catch{}
+}
+setInterval(flowStart,60000);setInterval(flowDepth,15000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flowStart()})
+
+function flowInfo(){
+ const s=fsBTC
+ byId('flowStatus').textContent='币安 · 北京时间。'+[['现货',s.spotRows],['永续',s.perpRows],['OI',s.interest],['深度',s.bands]].map(([k,a])=>k+' '+(a?.length?flowTime(a.at(-1)[0]):'未加载')).join(' / ')
+}
+function openFlow(i){
+ flowOwner=i;const f=flowPrefs(i)
+ for(const k of 'CRDU')byId('flow'+k).checked=!!f[k]
+ byId('flowBase').value=f.base||'view';byId('flowDays').value=f.days||30;byId('flowPct').value=f.pct||2
+ flowInfo();byId('flowDialog').showModal()
+}
+function flowSave(){
+ const f=flowPrefs(flowOwner)
+ for(const k of 'CRDU')f[k]=byId('flow'+k).checked
+ f.base=byId('flowBase').value;f.days=+byId('flowDays').value;f.pct=+byId('flowPct').value
+ localStorage['btcStudies3:'+flowOwner]=JSON.stringify(f)
+ flowMount(flowOwner);resizeAll();flowStart();requestFlow()
+}
+byId('flowDialog').querySelectorAll('select,input[type=checkbox]').forEach(el=>el.onchange=flowSave)
+byId('flowFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ try{
+ if(file.size>5000000)throw Error()
+ const raw=(await file.text()).trim()
+ let rows=raw.startsWith('[')?JSON.parse(raw):raw.split(/\r?\n/).map(x=>x.split(','))
+ if(rows[0]?.[0]?.toString().trim().toLowerCase()==='price')rows.shift()
+ if(!rows.length||rows.length>100000||rows.some(a=>!Array.isArray(a)||a.length!==2||a.some(x=>x===null||typeof x==='boolean'||typeof x==='object'||!String(x).trim()||!Number.isFinite(+x)||+x<0)))throw Error()
+ rows=rows.map(([price,q])=>[+price,+q]);const total=rows.reduce((v,a)=>v+a[1],0)
+ if(!(total>0&&total<=21000000))throw Error()
+ flowSnap={rows,total};byId('flowMsg').textContent=file.name+' · '+total.toFixed(2)+' BTC · 仅本次页面有效'
+ byId('flowU').checked=true;flowSave()
+ }catch{byId('flowMsg').textContent='导入失败。请检查两列数值与总量，文件限 5 MB。'}
+ e.target.value=''
+}
+byId('flowClear').onclick=()=>{flowSnap=null;byId('flowMsg').textContent='已清除';byId('flowU').checked=false;flowSave();panels.forEach((p,i)=>schedVPVR(i))}
+function flowMount(i){
+ if(equity)return
+ const p=panels[i],f=flowPrefs(i),cw=byId('cw-'+i),el=cw.parentElement
+ el.querySelectorAll('.flowPane,.flowLayer,.flowRead').forEach(a=>a.remove())
+ p.flowPanes={};p.flowLayer=null;p.flowHit=[];p.flowX=null
+ const btn=byId('flowBtn-'+i);btn?.classList.toggle('selected',Array.from('CRDU').some(k=>f[k]))
+ if(f.D||f.U){
+ const heat=document.createElement('canvas');heat.className='flowLayer';cw.append(heat);p.flowLayer=heat
+ const read=document.createElement('span');read.className='flowRead';cw.append(read);p.flowRead=read
+ }
+ cw.onclick=e=>{
+ if(!p.flowLayer)return
+ const r=cw.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top
+ const hit=p.flowHit.find(a=>x>=a.x&&x<=a.r&&y>=a.y&&y<a.y+a.h)
+ p.flowDetail=hit?.text;requestFlow()
+ }
+ p.flowDetail=null
+ for(const k of 'CR')if(f[k]){
+ const box=document.createElement('div'),c=document.createElement('canvas'),b=document.createElement('button')
+ box.className='flowPane';b.textContent='×';b.title='收起副图';box.append(c,b);el.append(box);p.flowPanes[k]=c
+ b.onclick=()=>{f[k]=false;localStorage['btcStudies3:'+i]=JSON.stringify(f);flowMount(i);resizeAll();requestFlow()}
+ c.onpointermove=e=>{
+ if(!p.chart)return
+ const n=Math.round(p.chart.timeScale().coordinateToLogical(e.offsetX)??-1),bar=p.candles[n]
+ if(bar){p.chart.setCrosshairPosition?.(bar.close,bar.time,p.candleSeries);p.flowX=n;requestFlow()}
+ }
+ c.onpointerleave=()=>{p.chart?.clearCrosshairPosition?.();p.flowX=null;requestFlow()}
+ }
+}
+function flowContext(c){
+ const w=c.clientWidth,h=c.clientHeight,r=Math.min(2,window.devicePixelRatio||1)
+ if(!w||!h)return null
+ if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}
+ const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);g.font='11px system-ui';return g
+}
+function requestFlow(){
+ if(equity||flowFrame)return
+ flowFrame=requestAnimationFrame(()=>{
+ flowFrame=0
+ for(const p of panels){
+ if(!p.chart||!p.candles?.length||(!p.flowLayer&&!Object.keys(p.flowPanes||{}).length))continue
+ const ts=p.chart.timeScale(),range=ts.getVisibleLogicalRange()
+ if(!range)continue
+ const first=Math.max(0,Math.floor(range.from)),last=Math.min(p.candles.length-1,Math.ceil(range.to)),x=n=>ts.logicalToCoordinate(n)
+ for(const [k,c] of Object.entries(p.flowPanes||{}))paintStudy(p,k,c,first,last,x)
+ if(p.flowLayer)paintBook(p,first,last,x)
+ }
+ })
+}
+function paintStudy(p,k,c,first,last,x){
+ const g=flowContext(c);if(!g)return
+ const s=fsBTC,f=p.flow,h=c.clientHeight,w=c.clientWidth,isRV=k==='R',days=f.days||30
+ let lo=Infinity,hi=-Infinity
+ const fine=!isRV&&tfToSec(p.tf)<3600&&s.msRows?.length&&s.mpRows?.length&&p.candles[first]?.time>=Math.max(s.msRows[0][3],s.mpRows[0][3])
+ const step=fine?60:3600
+ const sets=isRV?[s.rv[days]??=(s.perpRows?flowRV(s.perpRows,days):[])]:fine?[s.msRows,s.mpRows]:[s.spotRows,s.perpRows]
+ const lines=sets.map(rows=>{
+ const out=[];if(!rows?.length)return out
+ let base=0,key=null
+ for(let i=first;i<=last;i++){
+ const end=flowEnd(p,i),j=flowIndex(rows,end),a=rows[j]
+ if(!a||end-a[0]>=step)continue
+ const group=isRV?0:f.base==='day'?Math.max(a[3],Math.floor((a[0]-1)/86400)*86400):a[3]
+ if(!isRV&&key!==group){
+ const b=f.base==='day'?rows[flowIndex(rows,group)]:null
+ base=f.base==='view'||!f.base?a[1]-a[4]:b&&b[3]===a[3]?b[1]:0;key=group
+ }
+ const v=a[1]-base;lo=Math.min(lo,v);hi=Math.max(hi,v);out.push({i,v,group,t:a[0]})
+ }
+ return out
+ })
+ const fg=dayView?'#344454':'#c9d7ea',colors=isRV?[dayView?'#8824b1':'#d3a0ff']:[dayView?'#0868bc':'#47bfff',dayView?'#b94900':'#ffa346']
+ const y=v=>h-5-(v-lo)/(hi-lo||1)*(h-24)
+ let pos=5
+ function put(t,col){g.fillStyle=col;g.fillText(t,pos,12);pos+=g.measureText(t).width+7}
+ put(isRV?'RV '+days+'日':'CVD · BTC '+(fine?'1m':'1h'),fg)
+ lines.forEach((line,z)=>{
+ const a=p.flowX==null?line.at(-1):line.find(a=>a.i===Math.round(p.flowX))
+ const label=(isRV?'':z?'永续 ':'现货 ')+(a?a.v.toFixed(isRV?1:0)+(isRV?'%':'')+(a.i<last-1&&p.flowX==null?'*':''):'—')
+ put(label,colors[z])
+ g.strokeStyle=colors[z];g.lineWidth=1.5;g.setLineDash(z?[5,3]:[]);g.beginPath()
+ let prev
+ for(const a of line){
+ const px=x(a.i),py=y(a.v)
+ if(prev&&prev.i+1===a.i&&prev.group===a.group)g.lineTo(px,py)
+ else g.moveTo(px,py)
+ prev=a
+ }
+ g.stroke();g.setLineDash([])
+ if(a){g.beginPath();g.arc(x(a.i),y(a.v),2.3,0,Math.PI*2);g.fill()}
+ })
+ c.title=lines.map((l,z)=>l.length?(isRV?'RV':z?'永续':'现货')+' '+flowTime(l.at(-1).t):'暂无数据').join(' / ')+' 北京时间，* 表示非最新 K 线'
+ if(!Number.isFinite(lo)){g.fillStyle=fg;g.fillText('此区间暂无完整数据',5,h-6)}
+ if(p.flowX!=null){g.strokeStyle=fg;g.globalAlpha=.45;g.beginPath();g.moveTo(x(p.flowX),16);g.lineTo(x(p.flowX),h);g.stroke();g.globalAlpha=1}
+}
+
+function paintBook(p,first,last,x){
+ const c=p.flowLayer,g=flowContext(c);if(!g)return
+ const s=fsBTC,f=p.flow,H=c.clientHeight-25,W=p.chart.timeScale().width(),y=v=>p.candleSeries.priceToCoordinate(v)
+ p.flowHit=[];const status=[]
+ g.save();g.beginPath();g.rect(0,0,W,H);g.clip()
+ if(f.D){
+ const cells=[];let peak=0,latest
+ const dx=Math.abs(x(first+1)-x(first))||2
+ for(let i=first;i<=last;i++){
+ const end=flowEnd(p,i),a=s.bands[flowIndex(s.bands,end-.001)]
+ if(!a||end-a[0]>(a[1][2]?60:1200))continue
+ latest=a
+ const [mid,bins]=a[1],px=x(i)-dx/2
+ for(const side of [-1,1]){
+ let prev=0,q=0
+ for(const [pct,qty] of bins.filter(b=>side*b[0]>0).sort((a,b)=>Math.abs(a[0])-Math.abs(b[0]))){
+ if(Math.abs(pct)>f.pct)continue
+ const top=y(mid*(1+prev/100)),bottom=y(mid*(1+pct/100)),vol=(qty-q)/Math.abs(pct-prev)
+ if(vol>0&&top!=null&&bottom!=null){peak=Math.max(peak,vol);cells.push([px,Math.min(top,bottom),Math.abs(bottom-top),side,vol])}
+ q=qty;prev=pct
+ }
+ }
+ }
+ for(const [px,py,h,side,v] of cells){
+ g.globalAlpha=.045+.43*Math.sqrt(v/peak);g.fillStyle=side<0?'#00bd81':'#ff3855';g.fillRect(px,py,dx,h)
+ }
+ g.globalAlpha=1
+ status.push(latest?'深度 ±'+f.pct+'% · '+(latest[1][2]?'实时 ':'历史 ')+flowTime(latest[0]):'此区间暂无深度快照')
+ }
+ if(f.U){
+ if(!flowSnap)status.push('URPD · 请在指标中导入快照')
+ else{
+ const buckets=new Map(),bh=8
+ for(const [price,q] of flowSnap.rows){
+ const py=y(price);if(py==null||py<0||py>=H||!q)continue
+ const b=Math.floor(py/bh)*bh;buckets.set(b,(buckets.get(b)||0)+q)
+ }
+ const max=Math.max(1,...buckets.values());g.fillStyle=dayView?'#6241b8aa':'#b294ffb8'
+ for(const [py,q] of buckets){
+ const width=W*.24*q/max,left=W-width
+ g.fillRect(left,py,width,bh-1)
+ const range=[py,py+bh].map(t=>Math.round(p.candleSeries.coordinateToPrice(t))).sort((a,b)=>a-b)
+ p.flowHit.push({x:left,r:W,y:py,h:bh,text:range.join('–')+' USD · '+q.toFixed(2)+' BTC · '+(q*100/flowSnap.total).toFixed(2)+'%'})
+ }
+ status.push(p.flowDetail||'URPD · 本地快照 · 点击横条')
+ }
+ }
+ g.restore();p.flowRead.textContent=status.join('\n')
+}
+
 init()
 </script></body></html>
