@@ -1,0 +1,37 @@
+name: BTC public market history
+on:
+  schedule:
+    - cron: '23 8,18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/btc_flow.py', '.github/workflows/btc-flow.yml']
+permissions:
+  contents: write
+concurrency:
+  group: daily-data-update
+  cancel-in-progress: false
+jobs:
+  cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Cache public Binance data
+        id: collect
+        continue-on-error: true
+        run: python3 scripts/btc_flow.py
+      - name: Save only BTC history
+        run: |
+          test -s btc-flow.json
+          git add btc-flow.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh BTCUSDT trading history"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - if: steps.collect.outcome == 'failure'
+        run: exit 1
