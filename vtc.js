@@ -1,26 +1,25 @@
-// BTC volatility time channel. All times are UTC epoch seconds.
+// BTC consolidation boxes. All times are UTC epoch seconds.
 // A sample is available at the END of a daily candle, never at its open.
 const VTC = (() => {
   'use strict'
   const DAY = 86400
-  const knots = [[1.5,116],[1.6,80],[1.7,59],[1.8,46],[2,31],[2.4,19],[3,12]]
   const date = t => new Date(t * 1000).toISOString().slice(0,10)
-
-  function horizon(pct,table=knots) {
-    if (!Number.isFinite(pct) || pct < 0) throw RangeError('Invalid RV')
-    for (let i=1; i<table.length; i++) {
-      const [lo,a] = table[i-1], [hi,b] = table[i]
-      if (pct <= hi) {
-        const weight = Math.max(0, (pct-lo)/(hi-lo))
-        return Math.round(a * Math.pow(b/a, weight))
-      }
+  const since = Date.UTC(2020,0,1)/1000
+  // Only completed episodes may enter history. At each close, match
+  // episodes that were still active at the same age after confirmation.
+  function forecast(history,elapsed,time) {
+    if(history.length<5)return null
+    const sorted=history.slice().sort((a,b)=>a-b)
+    // Sparse tail: reuse residual lifetimes at the last age with >=5 peers.
+    const matchedAge=Math.min(elapsed,sorted.at(-5)-1)
+    const peers=sorted.filter(n=>n>matchedAge)
+    const days=q=>{
+      const pos=(peers.length-1)*q, i=Math.floor(pos)
+      return Math.round(peers[i]+(pos-i)*((peers[i+1]??peers[i])-peers[i]))-matchedAge
     }
-    return table.at(-1)[1]
-  }
-
-  function projection(start, days, pct, table=knots) {
-    const total = horizon(pct,table)
-    return {total, target:start + total*DAY, left:total-days, limited:pct<table[0][0] || pct>table.at(-1)[0]}
+    const left=days(.5)
+    return {target:time+left*DAY,left,early:time+days(.25)*DAY,late:time+days(.75)*DAY,
+      count:peers.length,matchedAge,tail:matchedAge<elapsed}
   }
 
   // Times are UTC candle opens. These parameters were calibrated on the
@@ -28,10 +27,10 @@ const VTC = (() => {
   const defaults = Object.freeze({
     fast:10, fastPct:10.5, slow:12, slowPct:11.5,
     quiet:19, dailyPct:12, netPct:4, ratio:100, ref:19,
-    lookback:40, buffer:0.5, confirm:2, reset:0, boxes:1
+    lookback:40, buffer:0.5, confirm:2, reset:0
   })
   const classic = Object.freeze({...defaults,fast:3,fastPct:8,slow:7,slowPct:10,
-    quiet:3,dailyPct:3,netPct:0,ref:3,lookback:0,buffer:0,confirm:1,reset:1,boxes:0})
+    quiet:3,dailyPct:3,netPct:0,ref:3,lookback:0,buffer:0,confirm:1,reset:1})
   const groups = [
     ['急变 · 任一周期达到阈值', [
       ['fast','短周期','天',1,90],['fastPct','涨跌幅 ≥','%',0.1,100],
@@ -48,16 +47,12 @@ const VTC = (() => {
   function valid(o) {
     return !!o && fields.every(([key,,unit,min,max])=>Number.isFinite(o[key]) &&
       o[key]>=min && o[key]<=max && (unit!=='天'||Number.isInteger(o[key]))) &&
-      (!o.knots || (Array.isArray(o.knots) && o.knots.length===knots.length &&
-        o.knots.every((row,i,t)=>Array.isArray(row) && Number.isFinite(row[0]) && row[0]>=.01 && row[0]<=100 &&
-          Number.isInteger(row[1]) && row[1]>=1 && row[1]<=3650 &&
-          (!i || (row[0]>t[i-1][0] && row[1]<t[i-1][1]))))) &&
-      [0,1].includes(o.reset) && [0,1].includes(o.boxes)
+      [0,1].includes(o.reset)
   }
   function analyse(rows,rule=defaults) {
     const c=valid(rule)?rule:defaults
-    const points=[],signals=[],cycles=[]
-    let mode='wait',base=0,start,quiet=0,logSum,mean,m2,active
+    const points=[],cycles=[],history=[]
+    let mode='wait',base=0,start,quiet=0,mean,m2,active
     const price=i=>rows[i][1]
     const change=(i,n)=>100*Math.abs(price(i)/price(i-n)-1)
     function rms(i,n) {
@@ -85,7 +80,6 @@ const VTC = (() => {
     const warm=Math.max(c.fast,c.slow,c.ratio?c.quiet+c.ref:c.quiet,c.lookback?c.lookback+c.confirm-1:0)
     function include(i) {
       const v=price(i),n=(rows[i][0]-start)/DAY
-      logSum+=Math.log(v)
       active.high=Math.max(active.high,v)
       active.low=Math.min(active.low,v)
       if(!n)return
@@ -101,8 +95,10 @@ const VTC = (() => {
       if(i-base<warm)continue
       const shock=change(i,c.fast)>=c.fastPct-1e-10 || change(i,c.slow)>=c.slowPct-1e-10
       if(shock && (mode!=='range'||outside(i)) && (mode!=='shock'||c.reset)){
-        if(mode!=='shock')signals.push({time,price:v,label:'急变'})
-        if(active)active.end=time
+        if(active){
+          active.end=time
+          history.push((time-active.confirmed)/DAY)
+        }
         mode='shock';active=null;quiet=0
         continue
       }
@@ -115,26 +111,26 @@ const VTC = (() => {
         start=rows[first][0]
         active={start,confirmed:time,high:-Infinity,low:Infinity}
         cycles.push(active)
-        signals.push({time,price:v,label:'震荡'})
         mode='range'
-        logSum=mean=m2=0
+        mean=m2=0
         for(let j=first;j<i;j++)include(j)
       }
       if(mode!=='range')continue
       include(i)
       const days=(time-start)/DAY
-      const pct=100*Math.sqrt(Math.max(0,m2)/(days-2)),mid=Math.exp(logSum/days)
-      const pt={time,start,days,mid,pct,hi:mid*(1+pct/100),lo:mid*(1-pct/100),
-                ...projection(start,days,pct,c.knots)}
+      const pct=100*Math.sqrt(Math.max(0,m2)/(days-2))
+      const estimate=forecast(history,(time-active.confirmed)/DAY,time)
+      const pt={time,start,days,pct,estimate}
+      if(time===active.confirmed)active.initial=estimate
       active.last=pt
       points.push(pt)
     }
-    return {points,signals,cycles,mode,quiet,last:active?.last,asOf:rows.length?rows.at(-1)[0]+DAY:0}
+    return {points,cycles,mode,quiet,last:active?.last,asOf:rows.length?rows.at(-1)[0]+DAY:0}
   }
 
   // Daily data is shared, but each chart can use a different parameter set.
   const daily=new Map(), cache=new Map()
-  let series=[],asOf=0,retry=0,pending=false,archivePending=false,archiveRetry=0
+  let series=[],asOf=0,retry=0,retryDay=0,pending=false,archivePending=false,archiveRetry=0
   const today=()=>Math.floor(Date.now()/1000/DAY)*DAY
   const settings=p=>valid(p.flow?.vtc)?p.flow.vtc:defaults
   function model(p) {
@@ -149,7 +145,7 @@ const VTC = (() => {
     let changed=false
     const stop=today()
     for (const {time,close} of bars) {
-      if (time%DAY || time>=stop || !(close>0) || !Number.isFinite(close)) continue
+      if (time<since || time%DAY || time>=stop || !(close>0) || !Number.isFinite(close)) continue
       if (daily.get(time)!==close) {daily.set(time,close);changed=true}
     }
     if (changed) {
@@ -165,17 +161,32 @@ const VTC = (() => {
     const bars=[]
     for (const [t,v] of fsBTC.perp) {
       const time=t-23*3600
-      if (time%DAY===0 && !daily.has(time)) bars.push({time,close:v[1]})
+      if (time>=since && time%DAY===0 && !daily.has(time)) bars.push({time,close:v[1]})
     }
     update(bars)
+  }
+  // A small same-origin daily snapshot keeps the training history consistent
+  // on intraday charts. Exchange data always takes precedence.
+  let seedPending=false,seedRetry=0
+  async function seed() {
+    if(seedPending || daily.has(since) || Date.now()<seedRetry)return
+    seedPending=true
+    try {
+      const data=await flowJSON('./vtc-history.json?v=1')
+      if(data.start!==since || !Array.isArray(data.closes))return
+      update(data.closes.map((close,i)=>({time:since+i*DAY,close})).filter(b=>!daily.has(b.time)))
+      if(asOf<today())retry=0
+    } catch { /* The exchange archive can also supply historical closes. */ }
+    finally {seedPending=false;seedRetry=Date.now()+600000}
   }
   async function archive() {
     if(archivePending || Date.now()<archiveRetry || !series.length)return
     archivePending=true
     try {
-      const since=Date.UTC(2020,0,1)/1000
-      for(let i=0;i<3 && series[0][0]>since;i++){
-        const end=series[0][0]
+      for(let i=0;i<3;i++){
+        const gap=series.findIndex(([t],j)=>j>0 && t!==series[j-1][0]+DAY)
+        const end=series[Math.max(0,gap)][0]
+        if(end<=since)break
         const bars=await flowJSON(flowAPI+'klines?symbol=BTCUSDT&interval=1d&limit=1000&endTime='+(end*1000-1))
         const older=bars.map(pk).filter(b=>b.time>=since && b.time<end)
         if(!older.length)break
@@ -185,23 +196,29 @@ const VTC = (() => {
     finally {archivePending=false;archiveRetry=Date.now()+600000}
   }
   async function refresh() {
+    seed()
     if(asOf<today() && fsBTC.perp.size)cached()
     for (const p of panels) if (p.tf==='1d' && !p.offline && p.candles?.length)
       update(p.candles.filter(c=>c.time>=1567987200 && c.time<p.candles.at(-1).time))
-    if (pending || Date.now()<retry || (asOf===today() && daily.size>=990)) {if(!pending)archive();return}
+    if (pending)return
+    if ((Date.now()<retry && asOf===today()) || (asOf===today() && daily.size>=990)){
+      archive()
+      return
+    }
+    if(asOf<today() && retry>Date.now() && retryDay===today())return
+    retryDay=today()
     pending=true
     try {
       update(await fetchCandles('1d'))
     } catch { /* flow cache remains usable */ }
     finally {pending=false;retry=Date.now()+(asOf===today()?1800000:60000);requestFlow();archive()}
   }
-  const remaining = d => d>0?'余 '+d+' 天':d===0?'今日到期':'已过 '+(-d)+' 天'
-  const label = a => date(a.target).slice(5).replace('-','/')+' · '+remaining(a.left)
+  const short=t=>date(t).slice(5).replace('-','/')
   const phase = state => !state.asOf?'等待日线':state.mode==='shock'?
     (state.quiet?'震荡待确认':'剧烈波动'):'等待急变'
   function mount(p,cw) {
     const btn=document.createElement('button')
-    btn.type='button';btn.className='vtcBadge';btn.title='查看波动时间通道全景和历史记录'
+    btn.type='button';btn.className='vtcBadge';btn.title='查看震荡红框、结束日估计和历史误差'
     btn.textContent='VTC · 等待日线'
     btn.onclick=e=>{e.stopPropagation();overview(p)}
     cw.append(btn)
@@ -234,136 +251,88 @@ const VTC = (() => {
     return t=>origin+(index(t)-n)*scale
   }
 
-  function line(g,path,color,width=1,dash=[]) {
-    if (!path.length) return
-    g.beginPath();g.setLineDash(dash);g.strokeStyle=color;g.lineWidth=width
-    for (const [x,y] of path) {
-      if (Number.isFinite(x)&&Number.isFinite(y)) g.lineTo(x,y)
-    }
-    g.stroke();g.setLineDash([])
-  }
-  function colors() {
-    return dayView?['#007a82','#7141c6','#be5100']:['#46d9d2','#c8a0ff','#ffbb65']
-  }
-  function channel(g,pts,x,y) {
-    const [ink,center]=colors()
-    const path=k=>pts.map(a=>[x(a.time),y(a[k])])
-    const hi=path('hi'),lo=path('lo')
+  // Leave the observed side open on a live box. Its only right edge
+  // is the projected exit, with dashes distinguishing the unobserved days.
+  function box(g,l,r,top,bottom,end) {
+    g.save()
+    g.strokeStyle=dayView?'#d12d42cb':'#ff7687de'
+    g.lineWidth=1.35
+    g.setLineDash([])
     g.beginPath()
-    for(const [u,v] of [...hi,...lo.slice().reverse()])g.lineTo(u,v)
-    g.fillStyle=ink+'12';g.fill()
-    line(g,hi,ink,1.5);line(g,lo,ink,1.5);line(g,path('mid'),center,1.2,[5,3])
-  }
-  function horn(g,a,x,y,w,h) {
-    const [ink,center,accent]=colors(), at=x(a.target), now=x(a.time)
-    if(a.left>0) {
-      for (const k of ['hi','mid','lo']) line(g,[[now,y(a[k])],[at,y(a[k])]],k==='mid'?center:ink,1.3,[4,4])
+    g.moveTo(r,top);g.lineTo(l,top);g.lineTo(l,bottom);g.lineTo(r,bottom)
+    if(end==null)g.closePath()
+    g.stroke()
+    if(end!=null){
+      g.setLineDash([5,3])
+      g.beginPath()
+      g.moveTo(r,top);g.lineTo(end,top);g.lineTo(end,bottom);g.lineTo(r,bottom)
+      g.stroke()
     }
-    if(at<0 || at>w)return
-    const extent=Math.max(12,Math.min(46,Math.abs(x(a.target+3*DAY)-at)))
-    const sign=y(a.mid*1.001)<y(a.mid)?-1:1
-    for (const side of [1,-1]) {
-      const start=y(side>0?a.hi:a.lo)
-      const rise=Math.max(13,Math.min(h*.28,Math.abs(y(a.hi)-y(a.lo))*1.15))
-      const path=Array.from({length:19},(_,i)=>[at+extent*i/18,start+sign*side*rise*(i/18)**2])
-      line(g,path,accent,2)
-    }
-    line(g,[[at,20],[at,h]],accent,1,[2,4])
-    g.fillStyle=accent;g.font='bold 11px system-ui'
-    const txt=(a.left<0?'已过 ':'预计 ')+date(a.target).slice(5)
-    const len=g.measureText(txt).width
-    g.fillText(txt,Math.max(3,at+len+5>w?at-len-5:at+4),15)
+    g.restore()
   }
-
   function paint(p,g,w,h) {
     const state=model(p)
     const x=locator(p), y=v=>p.candleSeries.priceToCoordinate(v)
-    const a=state.last, stale=state.asOf && state.asOf<today()
-    // Reserve real time-axis space once, without moving a user's historical view.
-    // On a very fine interval the full horizon is available via the badge.
-    if(p.vtcFit && state.asOf && !stale) {
+    const a=state.last, stale=state.asOf && state.asOf<today(), f=a?.estimate
+    if(p.vtcFit && f && !stale) {
       p.vtcFit=false
-      if(a && a.left>0 && tfToSec(p.tf)>=3600 && !p.histMode) {
+      if(tfToSec(p.tf)>=3600 && !p.histMode) {
         const ts=p.chart.timeScale(), r=ts.getVisibleLogicalRange()
-        const last=p.candles.length-1, span=r.to-r.from
-        const need=(x(a.target)-x(p.candles[last].time))/ts.options().barSpacing
-        if(r.to>=last-1 && need>0 && (need<span*.85 || tfToSec(p.tf)>=DAY) && x(a.target)>w-58) {
-          const to=last+need+Math.max(6,(span+need)*Math.min(.23,64/w))
+        const last=p.candles.length-1, span=r?r.to-r.from:0
+        const need=(x(f.target)-x(p.candles[last].time))/ts.options().barSpacing
+        if(span>0 && r.to>=last-1 && need>0 && (need<span*2 || tfToSec(p.tf)>=DAY) && x(f.target)>w-12) {
+          const to=last+need+Math.max(3,(span+need)*.05)
           ts.setVisibleLogicalRange({from:r.from,to})
           requestFlow()
         }
       }
     }
-    const txt='VTC '+(stale?'快照 '+date(state.asOf-DAY).slice(5)+' · ':'')+
-      (a?a.pct.toFixed(2)+'%'+(a.limited?'*':'')+' · '+label(a):phase(state))+'  ›'
+    const txt='VTC '+(stale?'快照 '+short(state.asOf)+' · ':'')+
+      (f?'预计 '+short(f.target)+' 结束 · 余 '+f.left+' 天':a?'震荡中 · 样本不足':phase(state))+'  ›'
     if(p.vtcBadge.textContent!==txt)p.vtcBadge.textContent=txt
     if(!state.asOf || y(p.candles.at(-1).close)==null)return
-    g.save()
-    if(settings(p).boxes) {
-      g.save()
-      g.lineWidth=1
-      g.strokeStyle=dayView?'#d5364bb8':'#ff788bc2'
-      for(const k of state.cycles) {
-        const l=x(k.start), r=x(k.last.time)
-        if(l>w||r<0)continue
-        const top=y(k.high),bottom=y(k.low)
-        if(top==null||bottom==null)continue
-        g.strokeRect(l,top,r-l,bottom-top)
-        const u=x(k.confirmed)
-        line(g,[[u,top],[u,bottom]],g.strokeStyle,1,[2,3])
-      }
-      g.restore()
+    for(const k of state.cycles) {
+      const l=x(k.start), r=x(k.last.time)
+      const end=k.last===a && f ? x(f.target) : null
+      if(l>w||(end??r)<0)continue
+      const top=y(k.high),bottom=y(k.low)
+      if(top==null||bottom==null)continue
+      box(g,l,r,top,bottom,end)
     }
-    const pts=state.points
-    let segment=[]
-    for(let i=0;i<pts.length;i++) {
-      const b=pts[i]
-      if(segment.length && segment.at(-1).start!==b.start) {
-        channel(g,segment,x,y);segment=[]
-      }
-      if(pts[i+1] && x(pts[i+1].time)<0)continue
-      segment.push(b)
-      if(x(b.time)>w)break
-    }
-    if(segment.length)channel(g,segment,x,y)
-    if(a)horn(g,a,x,y,w,h)
-    let edge=-100
-    for(const s of state.signals) {
-      const u=x(s.time)
-      if(u<0 || u>w || u<edge)continue
-      const v=Math.max(30,Math.min(h-18,y(s.price)))
-      g.fillStyle=colors()[s.label==='急变'?2:0]
-      g.beginPath();g.arc(u,v,3,0,Math.PI*2);g.fill()
-      g.font='bold 11px system-ui';g.fillText(s.label,Math.min(w-26,u+4),v-5)
-      edge=u+33
-    }
-    g.restore()
   }
 
   function overview(p) {
-    const state=model(p)
-    const dlg=byId('vtcDialog'), a=state.last, c=byId('vtcPreview')
-    byId('vtcSummary').textContent=(state.asOf?'截至 '+date(state.asOf-DAY)+' UTC 日线收盘 · ':'')+
-      (a?'震荡 '+a.days+' 天 · 日波动率 '+a.pct.toFixed(2)+'% · '+remaining(a.left):phase(state))
-    byId('vtcValues').textContent=a?'起点 '+date(a.start)+' ＋ '+a.total+' 天 → '+date(a.target)+
-      (a.limited?'（表外按边界值）':'')+'\n上轨 '+fmt(a.hi)+'　中轨 '+fmt(a.mid)+'　下轨 '+fmt(a.lo):''
-    byId('vtcHistory').textContent=state.cycles.filter(k=>k.end).slice(-10).reverse().map(k=>
-      date(k.start)+' 起 · '+date(k.confirmed-DAY).slice(5)+' 确认 · '+date(k.end-DAY)+' 急变　末次估计 '+date(k.last.target)).join('\n')||'暂无完整记录'
-    byId('vtcTable').textContent=(settings(p).knots||knots).map(([v,d])=>v+'% → '+d+' 天').join('　')
-    byId('vtcNote').textContent=(settings(p).boxes?'红框回标已确认的震荡区间，框内竖虚线标记确认时间。上下边界为区间收盘极值。':'')+(a?'本轮从 '+date(a.start)+' 起算，于 '+date(state.cycles.at(-1).confirmed-DAY)+' 日线收盘后确认。':'')
+    const state=model(p), a=state.last, f=a?.estimate, k=state.cycles.at(-1)
+    const dlg=byId('vtcDialog'), c=byId('vtcPreview')
+    byId('vtcSummary').textContent=(state.asOf?'数据截至 '+date(state.asOf)+' 08:00 · ':'')+
+      (a?'已震荡 '+a.days+' 天':phase(state))
+    byId('vtcValues').textContent=!a?'':[
+      f?'预计结束 '+date(f.target)+' · 余 '+f.left+' 天':'已结束区间不足 5 段，暂不预测',
+      f?'历史剩余天数的中间 50% 对应 '+date(f.early)+' 至 '+date(f.late):'',
+      '起点 '+date(k.start)+' · 确认 '+date(k.confirmed),
+      k.initial?'首次预测结束日 '+date(k.initial.target):'',
+      '收盘范围 '+fmt(k.low)+' – '+fmt(k.high)
+    ].filter(Boolean).join('\n')
+    byId('vtcNote').textContent=(f?'参考 '+f.count+' 段历史震荡。'+(f.tail?
+      '同龄样本不足 5 段，退回确认后第 '+f.matchedAge+' 天的剩余时长分布，结果仅供参考。':
+      '只统计当时仍在震荡的历史区间，以剩余天数中位数估计结束日。'):'')+
+      '按北京时间 08:00 已收盘日线更新。结束日按确认突破的日线收盘时间计算。虚线只延长时间，价格上下界沿用已观察的收盘极值。'
+    byId('vtcHistory').textContent=state.cycles.filter(t=>t.end).slice(-10).reverse().map(t=>{
+      const error=t.initial?(t.initial.target-t.end)/DAY:null
+      return date(t.start)+' 起 · '+date(t.end)+' 退出\n'+(error==null?'当时样本不足':
+        '首次预计 '+date(t.initial.target)+' · '+(error===0?'同日':(error<0?'提前 ':'推迟 ')+Math.abs(error)+' 天'))
+    }).join('\n\n')||'暂无完整记录'
     c.hidden=!a
     dlg.showModal()
     if(!a)return
-    const g=flowContext(c), w=c.clientWidth,h=c.clientHeight-22
+    const g=flowContext(c), w=c.clientWidth,h=c.clientHeight
     if(!g)return
-    const pts=state.points.filter(pt=>pt.start===a.start)
-    const lo=Math.min(...pts.map(pt=>pt.lo)),hi=Math.max(...pts.map(pt=>pt.hi))
-    const x=t=>8+(t-a.start)/(Math.max(a.target,a.time)-a.start)*(w-62)
-    const y=v=>h/2+((lo+hi)/2-v)/Math.max(hi-lo,1)*h*.48
-    channel(g,pts,x,y)
-    horn(g,a,x,y,w,h)
-    line(g,[[x(a.time),22],[x(a.time),h]],colors()[1],1,[3,3])
-    g.fillStyle=colors()[1];g.fillText('最新',x(a.time)-10,h+14)
+    const right=w-12,now=f?12+(right-12)*(a.time-k.start)/(f.target-k.start):right
+    box(g,12,now,25,h-25,f?right:null)
+    g.fillStyle=dayView?'#354963':'#d3dae6'
+    g.textAlign='left';g.fillText(short(k.start)+' 起',12,16)
+    g.textAlign='right';g.fillText(f?'预计 '+short(f.target)+' 结束':'截至 '+short(a.time),right,16)
+    g.textAlign='center';g.fillText(short(a.time)+' 已收盘',Math.min(w-50,Math.max(50,now)),h-7)
   }
   function configure(p) {
     const host=byId('vtcEditor')
@@ -380,26 +349,20 @@ const VTC = (() => {
     form.innerHTML=`<div class="vtcActions"><button type="button" data-preset="fit">恢复拟合默认值</button><button type="button" data-preset="old">原版 3 天</button></div>
       ${controls}
       <label><input type="checkbox" name="reset"> 观察期间再触发急变时重新计天</label>
-      <label><input type="checkbox" name="boxes"> 红框回标震荡区间，竖虚线标记确认日</label>
-      <details><summary>调整波动率与等待天数</summary>
-        <p>日波动率递增，天数递减。超出表格范围时取边界值。</p>
-        ${knots.map(([v,d],i)=>'<div class="vtcGrid">'+input('rv'+i,'日波动率',v,'%',.01,100,.01)+input('day'+i,'等待',d,'天',1,3650,1)+'</div>').join('')}
-      </details>
-      <p>起点取观察期首日。区间对数收益率按样本标准差计算，不年化。确认后才显示通道。</p>
+      <p>确认后回标观察期首日。每次调整都会用相同规则重新识别历史区间，重算预测。</p>
       <div class="vtcActions"><button type="submit">应用到本窗口</button><output aria-live="polite"></output></div>`
     host.replaceChildren(form)
     let dirty=false
     const status=form.querySelector('output')
     const load=o=>{
       for(const [key] of fields)get(key).value=o[key]
-      for(const k of ['boxes','reset'])get(k).checked=!!o[k]
-      ;(o.knots||knots).forEach(([v,d],i)=>{get('rv'+i).value=v;get('day'+i).value=d})
+      get('reset').checked=!!o.reset
     }
     function read() {
       const o={}
       for(const [key] of fields)o[key]=get(key).valueAsNumber
-      for(const k of ['boxes','reset'])o[k]=Number(get(k).checked)
-      o.knots=knots.map((_,i)=>[get('rv'+i).valueAsNumber,get('day'+i).valueAsNumber])
+      o.reset=Number(get('reset').checked)
+      if(p.flow.vtc?.knots)o.knots=p.flow.vtc.knots // Preserve legacy settings.
       return o
     }
     const note=()=>{dirty=true;status.textContent='待应用'}
@@ -418,8 +381,7 @@ const VTC = (() => {
       const o=read()
       if(!valid(o)){
         host.parentElement.open=true
-        form.querySelector('details').open=true
-        status.textContent='波动率须递增，天数须递减'
+        status.textContent='请检查识别参数'
         status.scrollIntoView({block:'nearest'})
         return false
       }
@@ -438,6 +400,6 @@ const VTC = (() => {
     form.onsubmit=e=>{e.preventDefault();save()}
     byId('flowDone').onclick=()=>{if(!dirty||save())byId('flowDialog').close()}
   }
-  return {defaults,classic,configure,analyse,projection,horizon,refresh,cached,mount,paint,overview}
+  return {defaults,classic,configure,analyse,forecast,refresh,cached,mount,paint,overview}
 })()
 if (typeof module!=='undefined' && module.exports) module.exports=VTC

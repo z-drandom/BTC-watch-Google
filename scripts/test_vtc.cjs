@@ -1,65 +1,49 @@
-// Run with node scripts/test_vtc.cjs
+// node scripts/test_vtc.cjs
 const assert=require('node:assert/strict')
-const {horizon,projection,analyse:detect,classic,defaults}=require('../vtc.js')
-const analyse=rows=>detect(rows,classic)
-const D=86400, start=Date.UTC(2026,0,1)/1000
-for (const [rv,d] of [[1.5,116],[1.6,80],[1.7,59],[1.8,46],[2,31],[2.4,19],[3,12]])
-  assert.equal(horizon(rv),d)
-for(let i=1;i<400;i++)assert.ok(horizon(i/100)<=horizon((i-1)/100))
-assert.equal(projection(start,20,1.7).left,39)
-assert.equal(projection(start,21,2).left,10)
-assert.equal(projection(start,40,2).left,-9)
-assert.equal(projection(start,20,.9).limited,true)
-assert.equal(projection(start,20,4).limited,true)
-assert.equal(horizon(1.65),69)
-
-// Ten quiet days, a 15% jump, then a plateau. The last three-day RMS
-// before confirmation must exceed the first three quiet days' RMS.
-const closes=Array(10).fill(100).concat([115,115,115,115,115,118,115,115])
-const anchor=closes.length-1
-const rows=()=>closes.map((p,i)=>[start+(i-anchor)*D,p])
-const add=r=>closes.push(closes.at(-1)*Math.exp(r/100))
-add(0)
-assert.equal(analyse(rows()).last,undefined)
-for(let i=0;i<18;i++)add(i%2? -1.7:1.7)
-const old=analyse(rows())
-assert.equal(old.last.start,start)
-assert.equal(old.last.days,20)
-assert.ok(Math.abs(old.last.pct-1.7)<1e-9)
-assert.equal(old.last.target,start+59*D)
-assert.equal(old.last.left,39)
-assert.equal(old.points[0].time,start+3*D)
-assert.equal(old.signals.at(-1).time,start+3*D)
-assert.ok(Math.abs(old.last.hi/old.last.mid-1.017)<1e-9)
-assert.ok(Math.abs(old.last.lo/old.last.mid-.983)<1e-9)
-add(Math.sqrt((19*4-18*1.7**2)*20/19))
-const next=analyse(rows())
-assert.deepEqual(next.points.slice(0,-1),old.points)
-assert.ok(Math.abs(next.last.pct-2)<1e-9)
-assert.equal(next.last.target,start+31*D)
-assert.equal(next.last.left,10)
-assert.equal(next.last.target-old.last.time,11*D)
-const gap=rows();gap.at(-1)[0]+=D
-assert.equal(analyse(gap).last,undefined)
-add(-18)
-const shock=analyse(rows())
-assert.equal(shock.mode,'shock')
-assert.equal(shock.last,undefined)
-assert.equal(shock.cycles.at(-1).last.target,next.last.target)
-assert.equal(analyse([]).mode,'wait')
-// A flat period after a large move must wait for confirmation. Its first
-// day is included only in hindsight, with an explicit confirmation timestamp.
-const data=Array.from({length:75},(_,i)=>[start+D*i,i<45?100:120+Math.cos(i)*.15])
-const model=detect(data)
-assert.equal(model.cycles[0].start,start+46*D)
-assert.equal(model.points[0].time,start+65*D)
-assert.equal(detect(data.slice(0,64)).points.length,0)
-assert.equal(detect(data.slice(0,65)).last.days,19)
-assert.equal(detect(data,{...defaults,quiet:8}).points[0].time,start+54*D)
-assert.equal(detect(data,{...defaults,fastPct:35,slowPct:35}).points.length,0)
-assert.equal(detect(data,{...defaults,knots:[[.1,121],[1.6,90],[1.7,59],[1.8,46],[2,31],[2.4,19],[3,12]]}).last.total,121)
-const single=[...data,[start+75*D,145]]
-assert.ok(detect(single).last)
-assert.equal(detect(single,{...defaults,confirm:1}).mode,'shock')
-assert.equal(detect([...single,[start+76*D,148]]).mode,'shock')
-console.log('VTC passed')
+const {analyse,defaults,classic,forecast}=require('../vtc.js')
+const day=86400
+const start=Date.UTC(2020,0,1)/1000
+const data=Array.from({length:75},(_,i)=>[start+day*i,i<45?100:120+Math.cos(i)*.15])
+const model=analyse(data)
+assert.equal(model.cycles[0].start,start+46*day)
+assert.equal(model.points[0].time,start+65*day)
+assert.equal(analyse(data.slice(0,64)).points.length,0)
+assert.equal(analyse(data.slice(0,65)).last.days,19)
+assert.equal(analyse(data,{...defaults,quiet:8}).points[0].time,start+54*day)
+assert.equal(analyse(data,{...defaults,fastPct:35,slowPct:35}).points.length,0)
+assert.equal(model.last.estimate,null)
+const single=[...data,[start+75*day,145]]
+assert.ok(analyse(single).last)
+assert.equal(analyse(single,{...defaults,confirm:1}).mode,'shock')
+assert.equal(analyse([...single,[start+76*day,148]]).mode,'shock')
+assert.equal(analyse([...data,[start+76*day,119]]).last,undefined)
+assert.equal(forecast([1,2,3,4],0,start),null)
+const ages=[2,10,20,30,40,50]
+assert.equal(forecast(ages,2,start).left,28)
+assert.equal(forecast(ages,2,start).count,5)
+assert.equal(forecast(ages,51,start).tail,true)
+assert.ok(forecast(ages,51,start).target>start)
+const seed=require('../vtc-history.json')
+const rows=seed.closes.map((v,i)=>[seed.start+i*day,v])
+assert.ok(rows.every(([,v])=>Number.isFinite(v)&&v>0))
+const a=analyse(rows)
+assert.equal(a.cycles.filter(k=>k.end).length,31)
+assert.equal(a.last.estimate.count,31)
+assert.equal(a.last.estimate.left,36)
+assert.equal(a.last.estimate.target,Date.UTC(2027,1,5)/1000)
+assert.equal(a.last.estimate.target,a.cycles.at(-1).initial.target)
+assert.deepEqual(analyse(rows,{...defaults,boxes:0,knots:[[1,9]]}),a)
+assert.ok(analyse(rows,classic).cycles.length>a.cycles.length)
+// Replay each daily close in isolation. Any use of the next close, final
+// duration, or a later episode during inference changes at least one point.
+const byTime=new Map(a.points.map(x=>[x.time,x]))
+for(let n=1;n<=rows.length;n++){
+  const time=rows[n-1][0]+day
+  const live=analyse(rows.slice(0,n)).last
+  assert.deepEqual(live,byTime.get(time))
+  if(live?.estimate){
+    const f=live.estimate
+    assert.ok(f.early>time && f.early<=f.target && f.target<=f.late)
+  }
+}
+console.log('VTC passed:',rows.length,'daily prefixes')

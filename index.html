@@ -669,7 +669,7 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 #flowDialog>.head{justify-content:space-between;background:var(--bg2)}
 @media(max-width:450px){#vtcConfig .vtcGrid label{align-items:flex-start;flex-direction:column}#vtcConfig input[type=number]{font-size:16px;width:83px}}
 .cw .vtcBadge{position:absolute;right:5px;bottom:29px;z-index:14;max-width:calc(100% - 46px);background:var(--bg2);color:var(--text);border:1px solid #319e9d;border-radius:5px;padding:3px 6px;font:11px/16px system-ui;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vtcPreview{width:100%;height:180px;background:var(--bg2);border-radius:6px}
+#vtcPreview{width:100%;height:104px;background:var(--bg2);border-radius:6px}
 #vtcHistory,#vtcValues{white-space:pre-line;font-variant-numeric:tabular-nums}
 #vtcHistory{font-size:12px;line-height:1.8}
 #vtcDialog .head button{margin-left:auto;color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:4px 9px}
@@ -920,18 +920,16 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 
 <dialog id="archive"><div class="head"><b>BTC 大事记</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="years"></div><p id="archiveInfo"></p><div id="pastEvents"></div></dialog>
 <dialog id="vtcDialog">
-<div class="head"><b>VTC · 波动时间通道</b><button onclick="this.closest('dialog').close()">关闭</button></div>
-<p id="vtcSummary"></p><canvas id="vtcPreview" aria-label="本轮震荡通道与目标日"></canvas>
-<p id="vtcValues"></p><p>实线为历史上下轨，紫色为几何均价。虚线延伸到目标日，橙色开口仅表示时间，不表示方向或幅度。日线收盘后更新。</p>
-<details><summary>最近结束的震荡区间</summary><div id="vtcHistory"></div></details>
-<p id="vtcNote"></p><details><summary>日波动率与等待天数</summary><p id="vtcTable"></p>
-<p>区间内按等待天数的对数插值并取整。* 表示超出表格范围，暂用最近边界。天数为模拟中位数，实际变盘可能提前或推迟。</p></details>
+<div class="head"><b>VTC · 震荡结束预测</b><button onclick="this.closest('dialog').close()">关闭</button></div>
+<p id="vtcSummary"></p><canvas id="vtcPreview" aria-label="震荡红框和预计结束日"></canvas>
+<p id="vtcValues"></p><p id="vtcNote"></p>
+<details><summary>最近 10 段的首次预测与实际退出日</summary><div id="vtcHistory"></div></details>
 </dialog>
 <dialog id="flowDialog">
 <div class="head"><b>BTC 市场指标</b><button id="flowDone" onclick="this.closest('dialog').close()">完成</button></div>
-<section><label><input type="checkbox" id="flowV"> 波动时间通道 · VTC</label>
-<p>主图显示震荡均价 ± 1 个日波动率。目标日 = 震荡起点 ＋ 当前日波动率对应的天数。点主图右下角 VTC 查看完整喇叭口。</p>
-<details id="vtcConfig"><summary>自定义识别规则与等待天数</summary><div id="vtcEditor"></div></details></section>
+<section><label><input type="checkbox" id="flowV"> 震荡结束预测 · VTC</label>
+<p>红框实线标出已观察区间，虚线延至预计结束日。点击图表右下角 VTC 查看完整红框、首次预测和历史误差。</p>
+<details id="vtcConfig"><summary>自定义震荡识别规则</summary><div id="vtcEditor"></div></details></section>
 <section><label><input type="checkbox" id="flowC"> 主动买卖累计差额 · CVD</label>
 <p>现货蓝实线，永续橙虚线，单位 BTC。按小时累计，缺失后重新起算。细周期可用实时分钟数据。</p>
 起点 <select id="flowBase"><option value="view">可见区左端</option><option value="day">每天 UTC 零点</option><option value="all">可用数据首条</option></select></section>
@@ -974,7 +972,7 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 <p>同一来源链接或同一 UTC 日同标题保留首次记录。方向统计排除中性、零涨跌、未到期和缺价。最后三列为该分段绝对涨跌幅中位数，括号内含中性事件。相同起始分钟和重叠窗口会重复观察同一段行情，不能据此认定因果。</p>
 <button onclick="byId('auditBtn').click()">逐条查阅与导出 ↗</button></dialog>
 
-<script src="./vtc.js?v=2"></script>
+<script src="./vtc.js?v=3"></script>
 <script>
 const byId=id=>document.getElementById(id)
 const themeControl=byId('themeMode')
