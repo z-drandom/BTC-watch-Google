@@ -654,6 +654,11 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 .flowLayer{pointer-events:none;z-index:7}
 .flowPane button,.flowRead{position:absolute;top:1px;right:3px;color:var(--text);background:var(--bg2);font:11px/16px system-ui;border:0;cursor:pointer;z-index:10}
 .flowRead{top:20px;pointer-events:none;max-width:90%;white-space:pre-line}
+.cw .vtcBadge{position:absolute;right:5px;bottom:29px;z-index:14;max-width:calc(100% - 46px);background:var(--bg2);color:var(--text);border:1px solid #319e9d;border-radius:5px;padding:3px 6px;font:11px/16px system-ui;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vtcPreview{width:100%;height:180px;background:var(--bg2);border-radius:6px}
+#vtcHistory,#vtcValues{white-space:pre-line;font-variant-numeric:tabular-nums}
+#vtcHistory{font-size:12px;line-height:1.8}
+#vtcDialog .head button{margin-left:auto;color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:5px;padding:4px 9px}
 .ptb .tool.flowBtn{white-space:nowrap;flex:none}
 @media(max-width:500px){body:not(.news) .ptb{overflow-x:auto;scrollbar-width:none}}
 
@@ -900,8 +905,19 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 </div>
 
 <dialog id="archive"><div class="head"><b>BTC 大事记</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="years"></div><p id="archiveInfo"></p><div id="pastEvents"></div></dialog>
+<dialog id="vtcDialog">
+<div class="head"><b>VTC · 波动时间通道</b><button onclick="this.closest('dialog').close()">关闭</button></div>
+<p id="vtcSummary"></p><canvas id="vtcPreview" aria-label="本轮震荡通道与目标日"></canvas>
+<p id="vtcValues"></p><p>实线为历史上下轨，紫色为几何均价。虚线延伸到目标日，橙色开口仅表示时间，不表示方向或幅度。日线收盘后更新。</p>
+<details><summary>最近结束的震荡区间</summary><div id="vtcHistory"></div></details>
+<details><summary>日波动率与等待天数</summary><p>1.5% → 116 天　1.6% → 80 天　1.7% → 59 天　1.8% → 46 天　2% → 31 天　2.4% → 19 天　3% → 12 天</p>
+<p>区间内按等待天数的对数插值并取整。* 表示超出表格范围，暂用最近边界。天数为模拟中位数，实际变盘可能提前或推迟。</p></details>
+</dialog>
 <dialog id="flowDialog">
 <div class="head"><b>BTC 市场指标</b><button onclick="this.closest('dialog').close()">完成</button></div>
+<section><label><input type="checkbox" id="flowV"> 波动时间通道 · VTC</label>
+<p>主图显示震荡均价 ± 1 个日波动率。目标日 = 震荡起点 ＋ 当前日波动率对应的天数。点主图右下角 VTC 查看完整喇叭口。</p>
+<details><summary>识别规则</summary><p>永续 3 日涨跌幅绝对值 ≥ 8% 或 7 日 ≥ 10% 标记急变。退出急变后连续 3 天涨跌幅绝对值 &lt; 3%，且这 3 天的日涨跌均方根低于此前 3 天，确认震荡，起点取首日。仅使用区间内已收盘 UTC 日线，按对数收益率的样本标准差计算，不年化。* 表示超出 1.5%～3% 的模拟表范围。</p></details></section>
 <section><label><input type="checkbox" id="flowC"> 主动买卖累计差额 · CVD</label>
 <p>现货蓝实线，永续橙虚线，单位 BTC。按小时累计，缺失后重新起算。细周期可用实时分钟数据。</p>
 起点 <select id="flowBase"><option value="view">可见区左端</option><option value="day">每天 UTC 零点</option><option value="all">可用数据首条</option></select></section>
@@ -944,6 +960,7 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 <p>同一来源链接或同一 UTC 日同标题保留首次记录。方向统计排除中性、零涨跌、未到期和缺价。最后三列为该分段绝对涨跌幅中位数，括号内含中性事件。相同起始分钟和重叠窗口会重复观察同一段行情，不能据此认定因果。</p>
 <button onclick="byId('auditBtn').click()">逐条查阅与导出 ↗</button></dialog>
 
+<script src="./vtc.js?v=1"></script>
 <script>
 const byId=id=>document.getElementById(id)
 const themeControl=byId('themeMode')
@@ -1139,7 +1156,7 @@ function headerTools(p,pi,tb,tf,log,inv,mg,pp,pcx){
  log.setAttribute('aria-pressed',String(p.logMode))
  log.classList.toggle('on',p.logMode)
  const b=tool('叠加',()=>openOverlays(pi));b.id='overlay-'+pi
- const flowBtn=tool('指标',()=>openFlow(pi));flowBtn.id='flowBtn-'+pi;flowBtn.classList.add('flowBtn');flowBtn.title='CVD · RV · 深度 · URPD'
+ const flowBtn=tool('指标',()=>openFlow(pi));flowBtn.id='flowBtn-'+pi;flowBtn.classList.add('flowBtn');flowBtn.title='VTC · CVD · RV · 深度 · URPD'
  if(isNews){
   byId('newsTools')?.remove()
   const box=node('div','');box.id='newsTools'
@@ -1950,6 +1967,7 @@ async function loadMoreHistory(pi){
     const before=ts.getVisibleLogicalRange();
     const added=older.length;
     p.candles=[...older,...p.candles];
+    if(p.tf==='1d'&&flowUses('V')&&typeof VTC!=='undefined')VTC.refresh();
     p.candleSeries.setData(p.candles);
     drawAllInds(pi);drawOverlay(pi);
     if(before)ts.setVisibleLogicalRange({from:before.from+added,to:before.to+added});
@@ -4086,7 +4104,7 @@ watchMedia.addEventListener('change',()=>{if(watchMode==='auto')changeWatchTheme
 window.addEventListener('storage',e=>{if(e.key===watchKey||e.key===null)changeWatchTheme(readWatchTheme())})
 
 // BTC studies. Timestamps are seconds; kline rows are keyed by open time.
-const fsBTC={spot:new Map(),perp:new Map(),oi:new Map(),book:new Map(),ms:new Map(),mp:new Map(),interest:[],bands:[],rev:0}
+const fsBTC={rv:{},spot:new Map(),perp:new Map(),oi:new Map(),book:new Map(),ms:new Map(),mp:new Map(),interest:[],bands:[],rev:0}
 let flowSnap=null,flowOwner=0,flowFrame=0
 function flowPrefs(i){
  const p=panels[i];if(!p.flow){try{p.flow=JSON.parse(localStorage['btcStudies3:'+i]||'{}')}catch{p.flow={}}}
@@ -4125,6 +4143,7 @@ function flowRV(rows,days){
 function flowFinish(){
  const s=fsBTC
  for(const k of ['spot','perp','ms','mp'])s[k+'Rows']=flowSeries(s[k],k.startsWith('m')?60:3600)
+ if(flowUses('V')&&typeof VTC!=='undefined')VTC.cached()
  s.rv={};s.interest=flowSort(s.oi);s.bands=flowSort(s.book);s.rev++
  macro.oi=s.interest.slice(-1).map(([t,v])=>[flowTime(t)+' 北京',v])
  renderChoices(macro);panels.forEach((p,i)=>{if(choicesFor(i).has('oi'))drawOverlay(i)})
@@ -4146,7 +4165,9 @@ async function flowK(k,spot,fine){
 }
 function flowUses(k){return !equity&&panels.some((p,i)=>k==='oi'?choicesFor(i).has('oi'):flowPrefs(i)[k])}
 async function flowStart(){
- if(equity||document.hidden||!['C','R','D','oi'].some(flowUses))return
+ if(equity||document.hidden)return
+ if(flowUses('V')&&typeof VTC!=='undefined')VTC.refresh()
+ if(!['V','C','R','D','oi'].some(flowUses))return
  const s=fsBTC
  if(!s.cache||Date.now()-s.at>1800000){
   s.at=Date.now();s.cache=flowJSON('./btc-flow.json?hour='+Math.floor(Date.now()/3600000)).then(data=>{
@@ -4161,7 +4182,7 @@ async function flowStart(){
  try{
  const jobs=[],cv=flowUses('C'),fine=panels.some((p,i)=>flowPrefs(i).C&&tfToSec(p.tf)<3600)
  function add(k,f){if(Date.now()-(s['last'+k]||0)>30000){s['last'+k]=Date.now();jobs.push(f())}}
- if(cv||flowUses('R'))add('perp',()=>flowK('perp',false,false))
+ if(cv||flowUses('R')||flowUses('V'))add('perp',()=>flowK('perp',false,false))
  if(cv)add('spot',()=>flowK('spot',true,false))
  if(fine){add('ms',()=>flowK('ms',true,true));add('mp',()=>flowK('mp',false,true))}
  if(flowUses('oi'))add('oi',async()=>{
@@ -4200,13 +4221,13 @@ function flowInfo(){
 }
 function openFlow(i){
  flowOwner=i;const f=flowPrefs(i)
- for(const k of 'CRDU')byId('flow'+k).checked=!!f[k]
+ for(const k of 'VCRDU')byId('flow'+k).checked=!!f[k]
  byId('flowBase').value=f.base||'view';byId('flowDays').value=f.days||30;byId('flowPct').value=f.pct||2
  flowInfo();byId('flowDialog').showModal()
 }
 function flowSave(){
  const f=flowPrefs(flowOwner)
- for(const k of 'CRDU')f[k]=byId('flow'+k).checked
+ for(const k of 'VCRDU')f[k]=byId('flow'+k).checked
  f.base=byId('flowBase').value;f.days=+byId('flowDays').value;f.pct=+byId('flowPct').value
  localStorage['btcStudies3:'+flowOwner]=JSON.stringify(f)
  flowMount(flowOwner);resizeAll();flowStart();requestFlow()
@@ -4231,10 +4252,12 @@ byId('flowClear').onclick=()=>{flowSnap=null;byId('flowMsg').textContent='已清
 function flowMount(i){
  if(equity)return
  const p=panels[i],f=flowPrefs(i),cw=byId('cw-'+i),el=cw.parentElement
- el.querySelectorAll('.flowPane,.flowLayer,.flowRead').forEach(a=>a.remove())
+ if(!f.V||!p.chart)p.vtcBadge=null
+ el.querySelectorAll('.flowPane,.flowLayer,.flowRead,.vtcBadge').forEach(a=>a.remove())
  p.flowPanes={};p.flowLayer=null;p.flowHit=[];p.flowX=null
- const btn=byId('flowBtn-'+i);btn?.classList.toggle('selected',Array.from('CRDU').some(k=>f[k]))
- if(f.D||f.U){
+ const btn=byId('flowBtn-'+i);btn?.classList.toggle('selected',Array.from('VCRDU').some(k=>f[k]))
+ if(f.V && typeof VTC!=='undefined')VTC.mount(p,cw)
+ if(f.D||f.U||f.V){
  const heat=document.createElement('canvas');heat.className='flowLayer';cw.append(heat);p.flowLayer=heat
  const read=document.createElement('span');read.className='flowRead';cw.append(read);p.flowRead=read
  }
@@ -4373,6 +4396,8 @@ function paintBook(p,first,last,x){
  status.push(p.flowDetail||'URPD · 本地快照 · 点击横条')
  }
  }
+ if(f.V && typeof VTC!=='undefined')VTC.paint(p,g,W,H)
+ else if(f.V)status.push('VTC 加载失败，请刷新')
  g.restore();p.flowRead.textContent=status.join('\n')
 }
 
