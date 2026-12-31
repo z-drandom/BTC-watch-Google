@@ -654,6 +654,20 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 .flowLayer{pointer-events:none;z-index:7}
 .flowPane button,.flowRead{position:absolute;top:1px;right:3px;color:var(--text);background:var(--bg2);font:11px/16px system-ui;border:0;cursor:pointer;z-index:10}
 .flowRead{top:20px;pointer-events:none;max-width:90%;white-space:pre-line}
+#vtcConfig summary{cursor:pointer;color:var(--text);font-weight:600;margin:7px 0}
+#vtcConfig .vtcForm{display:grid;gap:6px}
+#vtcConfig h4{font-size:12px;margin:5px 0 0;color:var(--text)}
+#vtcConfig .vtcGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#vtcConfig label{font-size:12px;font-weight:400}
+#vtcConfig .vtcGrid label{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:4px 6px;border-radius:5px;background:var(--bg3);flex-wrap:wrap}
+#vtcConfig label span{display:flex;align-items:center;gap:4px;color:var(--text2)}
+#vtcConfig input[type=number]{font:13px system-ui;font-variant-numeric:tabular-nums;width:65px;min-height:28px;border-radius:4px;border:1px solid var(--border);text-align:right;background:var(--bg2);color:var(--text);padding:2px 4px}
+#vtcConfig input:invalid{border-color:#dc6739}
+#vtcConfig .vtcActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+#vtcConfig button{padding:6px 9px;cursor:pointer}
+#vtcConfig button[type=submit]{background:#08766e;color:white;border:0}
+#flowDialog>.head{justify-content:space-between;background:var(--bg2)}
+@media(max-width:450px){#vtcConfig .vtcGrid label{align-items:flex-start;flex-direction:column}#vtcConfig input[type=number]{font-size:16px;width:83px}}
 .cw .vtcBadge{position:absolute;right:5px;bottom:29px;z-index:14;max-width:calc(100% - 46px);background:var(--bg2);color:var(--text);border:1px solid #319e9d;border-radius:5px;padding:3px 6px;font:11px/16px system-ui;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vtcPreview{width:100%;height:180px;background:var(--bg2);border-radius:6px}
 #vtcHistory,#vtcValues{white-space:pre-line;font-variant-numeric:tabular-nums}
@@ -910,14 +924,14 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 <p id="vtcSummary"></p><canvas id="vtcPreview" aria-label="本轮震荡通道与目标日"></canvas>
 <p id="vtcValues"></p><p>实线为历史上下轨，紫色为几何均价。虚线延伸到目标日，橙色开口仅表示时间，不表示方向或幅度。日线收盘后更新。</p>
 <details><summary>最近结束的震荡区间</summary><div id="vtcHistory"></div></details>
-<details><summary>日波动率与等待天数</summary><p>1.5% → 116 天　1.6% → 80 天　1.7% → 59 天　1.8% → 46 天　2% → 31 天　2.4% → 19 天　3% → 12 天</p>
+<p id="vtcNote"></p><details><summary>日波动率与等待天数</summary><p id="vtcTable"></p>
 <p>区间内按等待天数的对数插值并取整。* 表示超出表格范围，暂用最近边界。天数为模拟中位数，实际变盘可能提前或推迟。</p></details>
 </dialog>
 <dialog id="flowDialog">
-<div class="head"><b>BTC 市场指标</b><button onclick="this.closest('dialog').close()">完成</button></div>
+<div class="head"><b>BTC 市场指标</b><button id="flowDone" onclick="this.closest('dialog').close()">完成</button></div>
 <section><label><input type="checkbox" id="flowV"> 波动时间通道 · VTC</label>
 <p>主图显示震荡均价 ± 1 个日波动率。目标日 = 震荡起点 ＋ 当前日波动率对应的天数。点主图右下角 VTC 查看完整喇叭口。</p>
-<details><summary>识别规则</summary><p>永续 3 日涨跌幅绝对值 ≥ 8% 或 7 日 ≥ 10% 标记急变。退出急变后连续 3 天涨跌幅绝对值 &lt; 3%，且这 3 天的日涨跌均方根低于此前 3 天，确认震荡，起点取首日。仅使用区间内已收盘 UTC 日线，按对数收益率的样本标准差计算，不年化。* 表示超出 1.5%～3% 的模拟表范围。</p></details></section>
+<details id="vtcConfig"><summary>自定义识别规则与等待天数</summary><div id="vtcEditor"></div></details></section>
 <section><label><input type="checkbox" id="flowC"> 主动买卖累计差额 · CVD</label>
 <p>现货蓝实线，永续橙虚线，单位 BTC。按小时累计，缺失后重新起算。细周期可用实时分钟数据。</p>
 起点 <select id="flowBase"><option value="view">可见区左端</option><option value="day">每天 UTC 零点</option><option value="all">可用数据首条</option></select></section>
@@ -960,7 +974,7 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 <p>同一来源链接或同一 UTC 日同标题保留首次记录。方向统计排除中性、零涨跌、未到期和缺价。最后三列为该分段绝对涨跌幅中位数，括号内含中性事件。相同起始分钟和重叠窗口会重复观察同一段行情，不能据此认定因果。</p>
 <button onclick="byId('auditBtn').click()">逐条查阅与导出 ↗</button></dialog>
 
-<script src="./vtc.js?v=1"></script>
+<script src="./vtc.js?v=2"></script>
 <script>
 const byId=id=>document.getElementById(id)
 const themeControl=byId('themeMode')
@@ -4223,6 +4237,7 @@ function openFlow(i){
  flowOwner=i;const f=flowPrefs(i)
  for(const k of 'VCRDU')byId('flow'+k).checked=!!f[k]
  byId('flowBase').value=f.base||'view';byId('flowDays').value=f.days||30;byId('flowPct').value=f.pct||2
+ if(typeof VTC!=='undefined')VTC.configure(panels[i])
  flowInfo();byId('flowDialog').showModal()
 }
 function flowSave(){

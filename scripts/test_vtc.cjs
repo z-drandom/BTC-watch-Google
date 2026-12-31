@@ -1,6 +1,7 @@
 // Run with node scripts/test_vtc.cjs
 const assert=require('node:assert/strict')
-const {horizon,projection,analyse}=require('../vtc.js')
+const {horizon,projection,analyse:detect,classic,defaults}=require('../vtc.js')
+const analyse=rows=>detect(rows,classic)
 const D=86400, start=Date.UTC(2026,0,1)/1000
 for (const [rv,d] of [[1.5,116],[1.6,80],[1.7,59],[1.8,46],[2,31],[2.4,19],[3,12]])
   assert.equal(horizon(rv),d)
@@ -46,4 +47,19 @@ assert.equal(shock.mode,'shock')
 assert.equal(shock.last,undefined)
 assert.equal(shock.cycles.at(-1).last.target,next.last.target)
 assert.equal(analyse([]).mode,'wait')
+// A flat period after a large move must wait for confirmation. Its first
+// day is included only in hindsight, with an explicit confirmation timestamp.
+const data=Array.from({length:75},(_,i)=>[start+D*i,i<45?100:120+Math.cos(i)*.15])
+const model=detect(data)
+assert.equal(model.cycles[0].start,start+46*D)
+assert.equal(model.points[0].time,start+65*D)
+assert.equal(detect(data.slice(0,64)).points.length,0)
+assert.equal(detect(data.slice(0,65)).last.days,19)
+assert.equal(detect(data,{...defaults,quiet:8}).points[0].time,start+54*D)
+assert.equal(detect(data,{...defaults,fastPct:35,slowPct:35}).points.length,0)
+assert.equal(detect(data,{...defaults,knots:[[.1,121],[1.6,90],[1.7,59],[1.8,46],[2,31],[2.4,19],[3,12]]}).last.total,121)
+const single=[...data,[start+75*D,145]]
+assert.ok(detect(single).last)
+assert.equal(detect(single,{...defaults,confirm:1}).mode,'shock')
+assert.equal(detect([...single,[start+76*D,148]]).mode,'shock')
 console.log('VTC passed')
