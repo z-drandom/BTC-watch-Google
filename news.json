@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T03:44:03.558+08:00",
+  "updatedAt": "2027-01-02T04:21:30.332+08:00",
   "events": [
     {
       "source": "战争与地缘（聚合转引）",
@@ -138,6 +138,40 @@
       "stamp": 1798832675160
     },
     {
+      "source": "特朗普政策（聚合转引）",
+      "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOVWtEcWx4Q0k5XzJDNWM1UWdoZW9FTHh2VDNBd2hzblVIb2lXRWpzQ0M5X3RNWi1nS2RqRzcwUGRMSExqVU1oYjhKLWhzQjBMemF0Qmd3d1VEajhUckJBTGNyYkZGMVhiZzJlVG1Bbm9JVWRGVHplanFKaG0zUWNseVdCUTM0dEphUHhpaklLRHZWeXlOdFZOWXFmTmM0aS1vZjNrMV9icHZUYVFyMTNjLTZ1bzN5QQ?oc=5",
+      "time": 1798729522000,
+      "kind": "聚合转引",
+      "reliability": 60,
+      "title": "特朗普将南非和卢旺达移出美国免税贸易计划",
+      "label": "特朗普将南非卢旺达移出免税贸易计划",
+      "summary": "特朗普将南非和卢旺达移出美国免税贸易计划。报道未说明生效时间与受影响商品范围。",
+      "reason": "属美国贸易政策变化，影响相关国家出口与供应链；未涉及BTC传导路径，方向中性。",
+      "bias": 0,
+      "category": "world",
+      "score": 26,
+      "importance": 45,
+      "impact": 40,
+      "stamp": 1798834897392
+    },
+    {
+      "source": "纳指与科技（聚合转引）",
+      "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPZzY5N2tNcnBVdmRSRFJUekYzejR4V0picGlSWU1jdXkwQ2UwMUNMVXhkZ3VmSUFGTExVSlJtcFNHTWxKVjFxYm9Jelh1UFh2UndHMU9MRmF6NXl3ZXpfYzBIanZLRnNtOTVhNlIyQmtpZFZHQmd0S095cWlIRDg4LWt2MDhmU05WVHk0dHB2Ni1uU2t6QXBjYkFlQkNFbzhCT3A0?oc=5",
+      "time": 1798727040000,
+      "kind": "聚合转引",
+      "reliability": 60,
+      "title": "报道称特朗普考虑打击伊朗，油价跳涨",
+      "label": "报道称特朗普考虑打击伊朗致油价跳涨",
+      "summary": "报道称特朗普正权衡对伊朗动武，油价随之跳涨。打击计划尚未证实，属媒体转引。",
+      "reason": "涉及中东安全与能源供应预期，属可信战争威胁报道；打击仅为报道说法，未证实，对BTC无明确方向。",
+      "bias": 0,
+      "category": "world",
+      "score": 35,
+      "importance": 60,
+      "impact": 55,
+      "stamp": 1798834897392
+    },
+    {
       "source": "Cointelegraph",
       "link": "https://cointelegraph.com/news/latvia-crypto-license-hub-poland-mica-deadlock",
       "time": 1798720200000,
@@ -155,6 +189,23 @@
       "stamp": 1798803889466
     },
     {
+      "source": "特朗普政策（聚合转引）",
+      "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQaU9LTlZxU2dmdEZLRnZBTWJ2RlgwZ1R4YllhUzV5NjRVN0tiTVZucGc5NXhtNVpkRjhOay1TOGt2S0d2MmVrdnR4ZHBtU3Iwa1F4MFN4TGY0dEdVWVdSV0I0Snh6UWxFR3c0Z1c3QzQ2R3BuYVMyWjYwN05BQlRjaE1DWE93SzQwUE42NnFFWE41ZlFtNzhUTTR3X3lJbkN6ZGx5NG9zUm4?oc=5",
+      "time": 1798707120000,
+      "kind": "聚合转引",
+      "reliability": 60,
+      "title": "特朗普称对伊朗打击“并非迫在眉睫”，德黑兰寻求地区谈判",
+      "label": "特朗普称对伊打击不迫近",
+      "summary": "特朗普表示对伊朗打击并非迫在眉睫，德黑兰寻求地区谈判。",
+      "reason": "属特朗普对战争威胁状态的表态，降低短期军事升级预期；仅为口头表态，无具体政策或行动变化。",
+      "bias": 0,
+      "category": "world",
+      "score": 26,
+      "importance": 45,
+      "impact": 40,
+      "stamp": 1798834906016
+    },
+    {
       "source": "中国官媒聚合",
       "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9CeEU5MGpkdUhGYUFwUlpDSDRlMVNvdzlKdXBTWXJhb0ZIREs5ZEgtN0xaNE02TGVGVDJCOEJ2QUJaNjV3UG44QXZKNlVSazhzRVczd0NYeTNTcW1WZjJfZjVreDhNYUVtNFFDVUF1MXVSVGhHOWxBTVlsSC1XUQ?oc=5",
       "time": 1798701230000,
@@ -170,6 +221,40 @@
       "importance": 45,
       "impact": 40,
       "stamp": 1798832663677
+    },
+    {
+      "source": "战争与地缘（聚合转引）",
+      "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPUHg4eGctbkJjNGFsZFBPc045dlpLNzJBbjdrR3FNRkRPRnNFei1nalJxdE1CTlREazNULXFoX045Tm5zZ29WY0lIYnlmSVN6dGNhMTZiYlkwVVU4Yzdab29ZbG1yZC0xclp2WWg4ck9PUGV3WHdYX2hUaDRQMVpPYk5EdG96Qjg0Zl9zQ1d0eHBGZHp3TDZPbV9adHFyYzhjR29CYl9oU1RncWQySUxSdGJRVTRNRWNsa0R2REFXSQ?oc=5",
+      "time": 1798701180000,
+      "kind": "聚合转引",
+      "reliability": 60,
+      "title": "伊朗称七艘油轮在霍尔木兹海峡触雷起火",
+      "label": "伊朗称七艘油轮触雷起火",
+      "summary": "伊朗方面称七艘油轮在霍尔木兹海峡触水雷后起火。",
+      "reason": "涉及霍尔木兹海峡航运安全与能源供应风险，但仅为伊朗单方说法，未经独立证实，实际影响待核实。",
+      "bias": 0,
+      "category": "world",
+      "score": 35,
+      "importance": 60,
+      "impact": 55,
+      "stamp": 1798834906016
+    },
+    {
+      "source": "沙特官媒聚合",
+      "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQd2VKNThCZFc4SFFsYnZNTmllYnJDc1JBUHlfV3h2azBVZEJVbkFNWDNQMExTVXJPTVp0Ml91OWpZNlhFWDJNMmpXQWdFZFhfRTBLWEtIM2YtUG5zZXdiUEpCT2xpak9ieXBiLWZUTzkxcVNLX2lheXB3ZFg0aWFiOElMa05CTkk2R2RZaktFZGUxdk9BWWQwNVJBT1BObDJ4anJ1LXpNdw?oc=5",
+      "time": 1798701001000,
+      "kind": "聚合转引",
+      "reliability": 60,
+      "title": "特朗普签署行政令禁止从美国向索马里汇款",
+      "label": "特朗普签令禁向索马里汇款",
+      "summary": "特朗普签署行政令，禁止从美国向索马里转移资金。",
+      "reason": "属已签署的行政措施，涉及跨境汇款与金融监管；对BTC无明确传导路径，影响范围局部。",
+      "bias": 0,
+      "category": "world",
+      "score": 20,
+      "importance": 35,
+      "impact": 30,
+      "stamp": 1798834906016
     },
     {
       "source": "Bitcoin Magazine",
@@ -1723,8 +1808,8 @@
       ]
     ]
   },
-  "assessmentAt": "2027-01-02T03:44:03.558000+08:00",
-  "lastAnalysis": "比特币｜本次未筛出通过双重复核的新增事件。\n美股与全球要闻｜本批世界类事件以贸易与关税措施为主：中国将部分加拿大进口商品关税暂停延长至2028年，特朗普签署法案禁止中国汽车进入美国至少15年，并对铜征收15%关税；但铜关税的生效状态未明，其通胀影响仅为报道推测，且拟议糖关税尚未落地，构成反向或待验证因素。",
+  "assessmentAt": "2027-01-02T04:21:30.332000+08:00",
+  "lastAnalysis": "比特币｜本次未筛出通过双重复核的新增事件。\n美股与全球要闻｜本批世界类事件集中于美国贸易与军事政策：特朗普将南非和卢旺达移出免税贸易计划、签署禁止向索马里汇款的行政令，同时围绕对伊朗打击的表态出现“考虑打击”与“并非迫在眉睫”两种说法，伊朗单方称七艘油轮在霍尔木兹海峡触雷起火；其中打击计划与触雷说法均未获独立证实，政策实际生效时间与影响范围亦待明确。",
   "screened": {
     "b70610c0565e9e0478a078eafe4b5c4623007691c6e5e4da0b4e510131c9e55a": 1798732966000,
     "08253b71dc5394621fb61a9974fe4bc19468a21ce386df3046b5ad7602648150": 1798752993000,
@@ -1784,7 +1869,6 @@
     "708c1104a9e19aa09e708e080f6c8a00af0fadbaaa6ee1714a9363d1b22ce14c": 1798799314000,
     "a067f1924c7bf2a46022f49ee7af15bbbf8e8dcbfdbb946c4be1f7be9554b644": 1798669862000,
     "959994f2e4be40195e729b6f3235a9c82a6b4932b19e0ed4ac5af488331447a2": 1798796576000,
-    "feb5c58f15962f58c5c7df76d47d9383af36a2e900b51da112fe3a8517ae3687": 1798661065000,
     "ba81b71f87a982d625eae136ce205941eb6fe018045eacbcd3b6032857c5116b": 1798792951000,
     "ba24d31019d93f8051edb8068ec4de62d63c5d1921d0d38b279af33b5f4b6dfc": 1798775100000,
     "c90b0f18c1fc498cf7b27413adc39438db2e422c50fbf68c033a74f719d9ddb7": 1798761903000,
@@ -1838,9 +1922,7 @@
     "99c2c75cbb54e33785feaee7a985d210bc7044f307452a2810348f9fe7d73139": 1798758925000,
     "03c1648a5a679e92a254c93445fd1f13034abbe10056eaf8ddd9ba020136c20d": 1798663063000,
     "6b956cffcaa9c6d264f48460ae8e8db74cc4b99d6e559fc2d8fa20c5c29c99de": 1798751725000,
-    "fda962e3a817e35969384a4f39360d5a4e39f7a9ca113ccf6d8136073db37ec8": 1798661940000,
     "3c43c0cc4923c76cdc71d2648d816533a5dc523d84c891c47893463ec3fa2826": 1798750930000,
-    "80853364e50576a27208730c8f39abb63e1db1e7d27626eae99981267f4557f8": 1798661116000,
     "718dbafbaff067d3cdf5df7f1ac08667d3fd91887bc817cbaabada02ce2099e0": 1798748767000,
     "822294efddaa085a23e16ad1d2f42b8e8c1fac6f0aac00798c285e6bf9b47844": 1798748477000,
     "dab8f35eebca2c620f1d6afd942fe266d7f7e4076eec08350260e92a3677c147": 1798747560000,
@@ -1855,7 +1937,55 @@
     "9f60087bc607ef2ed3aa9e4a4ba5ab5740efa92a75aecebe4a46c4d81dd6bd7e": 1798739460000,
     "f71a7f2336af0595a32c385f775d102783d10d6d514127010d676fbe8a0e255d": 1798738849000,
     "cc6ebb0b80ebb3fa564de9b9ba44d86ec73ecffef9dccc6c8b8ea41f9a46da86": 1798738699000,
-    "3250bfd95d8d1ee0397b54746403c03c4954b3da24a96d6e15ce3ee45ba25475": 1798738604000
+    "3250bfd95d8d1ee0397b54746403c03c4954b3da24a96d6e15ce3ee45ba25475": 1798738604000,
+    "96edfef3da3af23766484e067212d1cc3830f1624af367d1469930780cf9fd98": 1798833842000,
+    "e383c5d16af74e90ae0175fd5028694f071d18d55897a5080150a14d798ef77d": 1798829340000,
+    "c8d89754ca1a6d87f33d7107e29be18dd3c56592bd5bc351ede634d73d500f2c": 1798767844000,
+    "37d9f9f81bdc8c87a5e91a815636c0a4e62b03fcf01b4a401c64e1db028e3890": 1798764170000,
+    "d55b84b4ba3903eba9aa3d457804d987e358ab345633746d7c8076b3a99b2ae3": 1798738509000,
+    "43f49a09adaf1f6168440c8d4d6a1d41ec718103f7bf9ec59908aeb9d215cead": 1798736525000,
+    "62d94934951d6824823c4b8d5bc4983521610571312351ddc245c329ce78cda3": 1798736401000,
+    "5980eff893db4a75bd82d5588eb0d3898980f8506fb8e91b178b74ced922f640": 1798735920000,
+    "8ffddd1a7eeb8b85cf507b55b34650cc2d0dc4ee085d678e5b6650021e192b20": 1798734705000,
+    "30e852a70998e0b61c8eeeb4c6c9c29d5c0aa550484b5fa9649c82c5cdde43c4": 1798732356000,
+    "7218a1c981491b9a4b7686047e00e36182f0cec1ea84328613cb3bbc3502703e": 1798730465000,
+    "b491590f7485baf1a8246f00775a754e38d18156b157a25b87d468c0f02efd56": 1798729522000,
+    "f6fe2055866859097f68db02b0f517abe24e65552e0c6cbbd574590deb9bd0c8": 1798728840000,
+    "096a24729f785a580e253078bf7eb44a9fb692425a3d518723e40ea3d7d8bbac": 1798727040000,
+    "8dbaf91efb0eb0c37cd30eb699f530781edacd42250e98a4dbe68d73f049f6f0": 1798725600000,
+    "64fa7351247e7ec9e6b3f6f24fea330e43190d3ff1ab85b2a6eda5e04bc54b09": 1798719804000,
+    "66aae3b8b7f4392ad436e9ebff851f8d6e360f7d8c6d0e717211d3fc5ebc5553": 1798718666000,
+    "0b45713dd2cf2e8565bef678fb59d0d3ecc81213879fc65387a395914d9cd3b6": 1798718580000,
+    "545f0e73d9601aa07765c2fb7cba7028005e5b5702b8072b89f3fce60ce8b548": 1798718263000,
+    "464f28d51b7d7e9c42b455e02160e2c1849766579a71897ccc463b4ae7ca14d4": 1798716660000,
+    "07fa0969831785e132d7b7da688aef037f1f74c5b8063d7364e3d79a8458bb25": 1798714943000,
+    "be3afc5969a1d7f500527882a4e62f72d43208107d82ea3eca9344410dd52e86": 1798714908000,
+    "cd4dabc12d0c4ca425db28c1e27a2ac735fe14dc5b747f5602c8766c794a8511": 1798714604000,
+    "c06513dd4291b9a9fd9a3fbbd84deb393fdecfa33f0f368c688bc62c22d10b15": 1798712141000,
+    "247c32f92eabcca2882431227bda7895f92f286a12c2fab8c168c7b2c8e4b986": 1798712005000,
+    "9cf6f6007f3effc44c461558a06cd4cd7d555756f6c82bc5d512afc6a35e0683": 1798707120000,
+    "bd0bb8acbfb84bef2a6802eb4fcae2c700e4f2cfa3095ed6adb62f9b20688899": 1798704801000,
+    "a203d9e72a392f3347c33607ceb511c0b0700dd3a3e47867285e93c85a2e1fe1": 1798704717000,
+    "83a23b016a53d54fed07b3f684c9763a3ebfd655a3a704afae2ffaf45c29a57e": 1798704395000,
+    "14775e961f76d7db640a65f3691c6aaaa832839f81e28a7dedb8b4cae9073ce4": 1798701180000,
+    "135d3080ff9fb058377fb83b3340b4520659a33da7bf3292c6d9eb1b1c67e6b1": 1798701001000,
+    "2b15a2466a5037ddbce03cc47da5b9269825c6e4a407af2b911595a57ebc0004": 1798699545000,
+    "d44a83b009c6e484e9b98fa59e6f021a6d82c4c6b6f28c22323c64b8127eeaae": 1798697184000,
+    "83bbe5404a7201bfc413d9838e8e1971532c901a1e85d68e2b5c0a5c80d99209": 1798692128000,
+    "bb6e5bab1bdfb7ef64f149e667a60482eb77a5265fba9f5d1a84677b38951772": 1798691700000,
+    "cba3573816330b9f8f0cea4e1d4132900b0184ac8617e70a19c08b8b746edab9": 1798686993000,
+    "a256c582e2124375d4b384deaf91fa34971fe4cf2b6aa9f2a0428054bb41b96a": 1798685700000,
+    "b917e779ec1eb80107c7e4b392bbade11718f45534f74c2f93050613daa9d176": 1798684967000,
+    "3a3247c425797299485a2c621bff12f4fe0d46feb52e1f4b250a71fab51e7795": 1798684813000,
+    "54c3c22baa198de118270efa0e7a57904d63e94c5b61e7158cec74792ea7ffbb": 1798684741000,
+    "d243f195d5fd65c47737616b9c0286de095bbe1259aa0fbad8c3426687f66537": 1798684596000,
+    "a306e01981f3bd831031bd7db33484024838cda0d6c825173e0f1f8ca77aa6b6": 1798683335000,
+    "3b1565a54480153728668b7382c04545aa4683b5fcbe942c91af0a06ebfa9b93": 1798682940000,
+    "d1975089043fe092fb328b2b12821df2e0100fa452e65ece3b68b438545b52bf": 1798682241000,
+    "cc6d90a94b984a928fd25000001e6b844cb901483a7fbee81ee711bd970f457e": 1798677900000,
+    "421af712218ceed7b44724d09e92b11409147dd245fca27ef6803dc221987da5": 1798676640000,
+    "b770cdd162ea3d283f5e3cf947ce800c0008a5dafbfc6a33b8e8288824323d04": 1798675028000,
+    "a3108f4247daeb157b04426bc05478d54e1be5833f13d1b75c6861dc1909ef59": 1798674510000
   },
   "sourcesChecked": [
     "美联储",
@@ -1889,8 +2019,8 @@
     "国会",
     "CBO"
   ],
-  "assessment": "比特币｜本次未筛出通过双重复核的新增事件。\n美股与全球要闻｜本批世界类事件以贸易与关税措施为主：中国将部分加拿大进口商品关税暂停延长至2028年，特朗普签署法案禁止中国汽车进入美国至少15年，并对铜征收15%关税；但铜关税的生效状态未明，其通胀影响仅为报道推测，且拟议糖关税尚未落地，构成反向或待验证因素。",
-  "assessmentTime": "2027-01-02T03:44:03.558000+08:00",
+  "assessment": "比特币｜本次未筛出通过双重复核的新增事件。\n美股与全球要闻｜本批世界类事件集中于美国贸易与军事政策：特朗普将南非和卢旺达移出免税贸易计划、签署禁止向索马里汇款的行政令，同时围绕对伊朗打击的表态出现“考虑打击”与“并非迫在眉睫”两种说法，伊朗单方称七艘油轮在霍尔木兹海峡触雷起火；其中打击计划与触雷说法均未获独立证实，政策实际生效时间与影响范围亦待明确。",
+  "assessmentTime": "2027-01-02T04:21:30.332000+08:00",
   "rulesVersion": "0a20cedb8789",
   "dateOnlySources": [
     {
@@ -1917,6 +2047,6 @@
   ],
   "categoryCounts": {
     "btc": 0,
-    "world": 3
+    "world": 5
   }
 }
