@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T07:23:57.649+08:00",
+  "updatedAt": "2027-01-01T11:06:52.546+08:00",
   "events": [
     {
       "source": "Bitcoin Magazine",
@@ -1518,10 +1518,6 @@
   "assessmentAt": "2026-12-31T07:19:18.780000+08:00",
   "lastAnalysis": "纽约州寻求联邦认证其稳定币制度符合GENIUS法案，属监管框架推进而非已生效措施，对BTC资金通道的传导仍偏间接；NSA等五家美国政府机构敦促加快后量子密码迁移并点名比特币签名所用椭圆曲线，构成长期技术风险提示而非已证实威胁，短期缺乏供应或资金流证据。",
   "screened": {
-    "b38008047809273f1248f0f889a59e8bb1fcda40d0e468af7f223025780bc360": 1798593003000,
-    "7943a6167cfc97d91c9ed30ccdd52ae6f3a10e26d3cf0cd79b62d7fbc2e1397a": 1798598178000,
-    "c5efc200a864354f2e8960584b7fec32c6ba82f82bee88cae1022f8a86f56c6e": 1798596372000,
-    "e6eea834c9258d35fbd59d16f4e907c04d1d041b99878ce0363c30fc91633267": 1798590193000,
     "d25747861f1fe59c25fefbeed510ef701e6d2a694b6bd9b5bebb56037ad8081d": 1798609636000,
     "37d66f42fdf334c24ad85897a18cf3e2ddb9831ffd87d520ed4a6dff91a21193": 1798606201000,
     "b2e154aaec260aeee188f267c1441c67266a0a75c86d048289ff94f019e1c0cf": 1798603096000,
@@ -1619,7 +1615,10 @@
     "89ec76c1f33effcbc228f11d47e51a443e5a23fb15e96f4d9f763c026f750bc1": 1798692247000,
     "adbf6f4b2ead9035473fe772c2d2b8b01d676a6695595fa740a0a098cf9b8eee": 1798648618000,
     "b20798f41d52e844dd55a2608e46eeebb5d5fa6aaec85374345a2a3591cb8e63": 1798628463000,
-    "0fc9b501e16389a6b81c22af5f94663e4bb0726cafe3d7ccdca0adffd80787c4": 1798606140000
+    "0fc9b501e16389a6b81c22af5f94663e4bb0726cafe3d7ccdca0adffd80787c4": 1798606140000,
+    "64ae6af6656ca7eecddd12a7a94d895538f03d83e717aff0cc1a6bea042c31af": 1798764390000,
+    "6753ead8ce7423e5c72d29cc29221e873f3710cbdb4ee9f1f5f5c28bbfce4795": 1798745894000,
+    "97d5e57c1ccc735444f17800371de89d33d052e8febcec716146a93689f17647": 1798630260000
   },
   "sourcesChecked": [
     "美联储",
@@ -1639,16 +1638,15 @@
     "美国商品期货交易委员会",
     "美国经济分析局（聚合转引）",
     "CoinDesk",
-    "Decrypt（聚合转引）",
+    "Decrypt",
     "Bitcoin Magazine",
     "白宫",
     "众院议长（聚合转引）",
-    "众院民主党领导层（聚合转引）",
     "国会",
     "CBO"
   ],
   "assessment": "本次未筛出通过双重复核的新增事件。",
-  "assessmentTime": "2027-01-01T07:23:57.649000+08:00",
+  "assessmentTime": "2027-01-01T11:06:52.546000+08:00",
   "rulesVersion": "7cc32347d5de",
   "dateOnlySources": [
     {
