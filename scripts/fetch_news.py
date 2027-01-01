@@ -25,7 +25,7 @@ from news_rules import C, VERSION, report
 LOOKBACK_HOURS=C['window_hours']
 FEEDS=C['feeds']
 P=C['prompts']
-DIRECT,MACRO,NOISE,UP,DOWN=[re.compile(C['filters'][k],re.I) for k in ('direct','macro','noise','up','down')]
+DIRECT,MACRO,WORLD,NOISE,UP,DOWN=[re.compile(C['filters'][k],re.I) for k in ('direct','macro','world','noise','up','down')]
 CN = timezone(timedelta(hours=8))
 NY = ZoneInfo("America/New_York")
 ETF = "https://farside.co.uk/btc/"
@@ -100,7 +100,7 @@ def rss(feed, start, end):
         desc = (field('description') or field('summary'))[:400]
         if desc.startswith(title):
             desc = desc[len(title):].strip()
-        if not (DIRECT.search(title+' '+desc) or MACRO.search(title+' '+desc)):
+        if not (DIRECT.search(title+' '+desc) or MACRO.search(title+' '+desc) or WORLD.search(title+' '+desc)):
             continue
         host,origin = urlsplit(link).hostname, urlsplit(feed['url']).hostname
         if host != origin and not host.endswith('.'+origin.removeprefix('www.')) and host != origin.removeprefix('www.'):
@@ -251,7 +251,7 @@ def evidence(r,raw):
 
 def valid(r,x):
     raw=x['title']+' '+x['excerpt']
-    if not r['keep'] or not evidence(r,raw):
+    if not r['keep'] or r.get('category') not in ('btc','world') or not evidence(r,raw):
         return False
     for k,n in [('title',55),('label',18),('summary',150),('reason',90)]:
         if not zh(r.get(k),n,raw):
@@ -275,10 +275,10 @@ def review(batch,recent):
     for item in accepted:
         i=item['id']
         x,a,b=batch[i],first[i],second[i]
-        if not valid(b,x) or a['bias']!=b['bias'] or any(abs(a[k]-b[k])>C['max_delta'] for k in ('impact','importance')):
+        if not valid(b,x) or a['category']!=b['category'] or a['bias']!=b['bias'] or any(abs(a[k]-b[k])>C['max_delta'] for k in ('impact','importance')):
             continue
         rule=int(bool(UP.search(x['title'])))-int(bool(DOWN.search(x['title'])))
-        if rule*b['bias']<0:
+        if b['category']=='btc' and rule*b['bias']<0:
             continue
         imp,impact=[min(a[k],b[k]) for k in ('importance','impact')]
         score=round((imp*C['importance_weight']/100+impact*(100-C['importance_weight'])/100)*x['reliability']/100)
@@ -286,7 +286,7 @@ def review(batch,recent):
             continue
         event={k:x[k] for k in ('source','link','time','kind','reliability')}
         event.update({k:b[k] for k in ('title','label','summary','reason','bias')})
-        event.update(score=score,importance=imp,impact=impact,stamp=now())
+        event.update(category=b['category'],score=score,importance=imp,impact=impact,stamp=now())
         result.append((event,item))
     return result
 
@@ -298,7 +298,7 @@ def day(t):
 def synthesis(pairs, recent):
     if not pairs:
         return [],'本次未筛出通过双重复核的新增事件。'
-    items=[dict(id=i,original=x['title'],excerpt=x['excerpt'],title=e['title'],label=e['label'],summary=e['summary'],reason=e['reason'],direction=e['bias']) for i,(e,x) in enumerate(pairs)]
+    items=[dict(id=i,category=e.get('category','btc'),original=x['title'],excerpt=x['excerpt'],title=e['title'],label=e['label'],summary=e['summary'],reason=e['reason'],direction=e['bias']) for i,(e,x) in enumerate(pairs)]
     failures=(ValueError,TypeError,KeyError,RuntimeError)
     try:
         result=ask(P['final'].replace('{limit}',str(C['max_publish'])),dict(items=items,recent=recent))
@@ -340,7 +340,7 @@ def official_btc(name, start, end):
             continue
         title,body=clean(title)[:220],clean(body)[:400]
         text=title+' '+body
-        if not title or NOISE.search(title) or not (DIRECT.search(text) or MACRO.search(text)):
+        if not title or NOISE.search(title) or not (DIRECT.search(text) or MACRO.search(text) or WORLD.search(text)):
             continue
         if len(d)==10:
             if a.date().isoformat()<d<=b.date().isoformat():
@@ -364,7 +364,7 @@ def us_btc(name,start,end):
     # A dated secondary report can be marked only at its own publication time.
     if status!='直连' or notes:
         site=urlsplit(C['us_sources'][name]).hostname.removeprefix('www.')
-        search='https://news.google.com/rss/search?'+urlencode(dict(q='site:'+site+' (bitcoin OR stablecoin OR crypto OR "debt ceiling" OR tariffs OR "government shutdown")',hl='en-US',gl='US',ceid='US:en'))
+        search='https://news.google.com/rss/search?'+urlencode(dict(q='site:'+site+' (bitcoin OR stablecoin OR crypto OR "debt ceiling" OR tariffs OR "government shutdown" OR Trump OR energy OR war OR AI)',hl='en-US',gl='US',ceid='US:en'))
         try:
             events.extend(rss(dict(name=name+'（聚合转引）',url=search,tier='finance',rel=60),start,end))
             status+=' / 聚合可读'
@@ -417,6 +417,14 @@ def fingerprint(x):
     return hashlib.sha256((x['link']+'|'+x['title']+'|'+x['excerpt']).encode()).hexdigest()
 
 
+def balanced(pool,limit):
+    # Routing only. Both independent reviewers decide the final category.
+    groups=[[],[]]
+    for x in pool:
+        t=x['title']
+        groups[int(bool(WORLD.search(t) and not DIRECT.search(t)))].append(x)
+    return [g[i] for i in range(max(map(len,groups))) for g in groups if i<len(g)][:limit]
+
 def run():
     end=now()
     feed=json.loads(NEWS_JSON.read_text())
@@ -438,7 +446,7 @@ def run():
         previous.add(x['link'])
         titles.add(key)
     pairs=[]
-    pending=pending[:C['max_candidates']]
+    pending=balanced(pending,C['max_candidates'])
     for i in range(0,len(pending),C['batch']):
         batch=pending[i:i+C['batch']]
         pairs.extend(review(batch,recent))
@@ -450,8 +458,18 @@ def run():
         if k not in unique:
             distinct.append((e,x))
             unique.add(k)
-    events,view=synthesis(distinct,recent)
-    report(f'BTC 送审 {len(pending)} · 双审通过 {len(pairs)} · 保留 {len(events)}')
+    events,views=[],[]
+    counts={}
+    for category,label in [('btc','比特币'),('world','美股与全球要闻')]:
+        subset=[pair for pair in distinct if pair[0]['category']==category]
+        kept,summary=synthesis(subset,[e['title'] for e in events]+recent)
+        events.extend(kept)
+        counts[category]=len(kept)
+        views.append(label+'｜'+summary)
+    view='\n'.join(views)
+    feed['categoryCounts']=counts
+    report(f'分栏入选 {counts}')
+    report(f'双类送审 {len(pending)} · 双审通过 {len(pairs)} · 保留 {len(events)}')
     keys={(day(x['time']),x['title']) for x in old}
     for x in events:
         key=day(x['time']),x['title']
@@ -475,7 +493,7 @@ def run():
     print('Feeds/candidates/approved:',len(sources),len(pending),len(events))
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as fp:
-            print('## BTC · '+feed['updatedAt'],view,sep='\n\n',file=fp)
+            print('## 双类新闻 · '+feed['updatedAt'],view,sep='\n\n',file=fp)
             for e in events:
                 print('-',e['title'],e['score'],file=fp)
 

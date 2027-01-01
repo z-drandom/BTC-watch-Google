@@ -6,7 +6,7 @@ import fetch_news as f
 import us_daily as us
 
 X=dict(title="US spot Bitcoin ETF net inflows",excerpt="Funds reported 28 million",source="机构",time=1710000000000,link="https://example.org/a",kind="媒体报道",reliability=90)
-R=dict(id=0,keep=True,quote="Bitcoin ETF net inflows",title="比特币基金录得净流入",label="基金净流入",summary="现货基金录得净流入",reason="现货需求可能增加",bias=1,impact=55,importance=65)
+R=dict(id=0,keep=True,category="btc",quote="Bitcoin ETF net inflows",title="比特币基金录得净流入",label="基金净流入",summary="现货基金录得净流入",reason="现货需求可能增加",bias=1,impact=55,importance=65)
 
 
 class Tests(unittest.TestCase):
@@ -139,6 +139,19 @@ class Tests(unittest.TestCase):
             self.assertEqual(f.synthesis([(dict(R,id=1),X),(R,X)],[])[0],[R])
         with patch.object(f,'ask',side_effect=RuntimeError()):
             self.assertEqual(f.synthesis([(dict(R,score=54),X)],[])[0][0]['score'],54)
+
+    def test_topics(self):
+        w=dict(R,category='world',bias=0)
+        with patch.object(f,'ask',return_value=dict(rows=[w])):
+            self.assertEqual(f.review([X],[])[0][0]['category'],'world')
+        with patch.object(f,'ask',side_effect=[dict(rows=[R]),dict(rows=[dict(R,category='world')])]):
+            self.assertEqual(f.review([X],[]),[])
+        for word in ['Nasdaq','AI chips','Trump','crude oil','war','军事行动']:
+            self.assertTrue(f.WORLD.search(word))
+        y=dict(X,title='Nvidia AI chips')
+        self.assertEqual(f.balanced([X,X,y],2),[X,y])
+        self.assertEqual(f.balanced([X,X],2),[X,X])
+        self.assertEqual(f.balanced([],3),[])
 
     def test_quiet(self):
         with patch.object(f,'ask') as m:

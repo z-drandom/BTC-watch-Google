@@ -26,7 +26,7 @@ def load_rules(path=FILE):
     require(re.fullmatch('[A-Za-z0-9_-]{1,32}',c['verify_tag']),'verify_tag')
     for k,(lo,hi) in LIMITS.items():
         require(type(c[k])==int and lo<=c[k]<=hi,k)
-    for section,keys in [('filters','direct macro noise up down'),('prompts','system initial review final us')]:
+    for section,keys in [('filters','direct macro world noise up down'),('prompts','system initial review final us')]:
         require(set(c[section])==set(keys.split()),section)
         for k,v in c[section].items():
             require(isinstance(v,str) and v.strip(),k)
@@ -57,8 +57,8 @@ def report(line):
 
 if __name__=='__main__':
     import sys
-    report(f"规则版本 {VERSION} · BTC {len(C['feeds'])+len(C['us_sources'])} 源 / {C['window_hours']} 小时 · 美国 {len(C['us_sources'])} 源 / {C['us_hours']} 小时")
-    report(f"最低分 {C['min_score']} · 规模权重 {C['importance_weight']}% · 单项底线 {C['component_min']} · 允许分差 {C['max_delta']} · 每批 {C['batch']} · 最多发布 {C['max_publish']}")
+    report(f"规则版本 {VERSION} · 双类新闻 {len(C['feeds'])+len(C['us_sources'])} 源 / {C['window_hours']} 小时 · 美国 {len(C['us_sources'])} 源 / {C['us_hours']} 小时")
+    report(f"最低分 {C['min_score']} · 规模权重 {C['importance_weight']}% · 单项底线 {C['component_min']} · 允许分差 {C['max_delta']} · 每批 {C['batch']} · 每类最多发布 {C['max_publish']}")
     if '--live' in sys.argv:
         from fetch_news import ask, RUBRIC, collect, now
         collect(now())

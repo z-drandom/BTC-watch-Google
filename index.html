@@ -696,6 +696,9 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
  .panelLegend .macro-item{font-size:10px;gap:3px}
  .panelLegend .lineSample{width:13px}
 }
+.topicPicker{border:1px solid var(--border);background:var(--bg2);color:var(--text);font:12px system-ui;border-radius:5px;padding:3px 5px;cursor:pointer}
+dialog>.topicPicker{margin:8px 0}#eventTools .topicPicker{height:26px;max-width:122px}#aiBrief{white-space:pre-line}
+@media(max-width:680px){#eventTools .topicPicker{width:75px;padding:1px;font-size:10px}#eventTools{gap:2px;margin-left:0;padding-left:2px}}
 </style></head>
 <body>
 
@@ -918,7 +921,7 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
   </div>
 </div>
 
-<dialog id="archive"><div class="head"><b>BTC 大事记</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="years"></div><p id="archiveInfo"></p><div id="pastEvents"></div></dialog>
+<dialog id="archive"><div class="head"><b>新闻大事记</b><button onclick="this.closest('dialog').close()">关闭 ×</button></div><div id="years"></div><p id="archiveInfo"></p><div id="pastEvents"></div></dialog>
 <dialog id="vtcDialog">
 <div class="head"><b>VTC · 震荡结束预测</b><button onclick="this.closest('dialog').close()">关闭</button></div>
 <p id="vtcSummary"></p><canvas id="vtcPreview" aria-label="震荡红框和预计结束日"></canvas>
@@ -958,10 +961,10 @@ button.note .brief{color:var(--tone-text,#cad3df);font-size:var(--brief-size);li
 <dialog id="audit"><div class="head"><b>新闻判断记录</b><button id="export">导出 CSV</button><button onclick="this.closest('dialog').close()">关闭 ×</button></div>
 <p><a href="https://github.com/z-drandom/BTC-watch-Google/blob/main/US-Daily.md" target="_blank" rel="noopener noreferrer" style="color:#82caff">美国两党每日简报 ↗</a></p>
 <p id="aiBrief" style="font-size:13px;line-height:1.55;color:#c0d1df"></p>
-<details><summary>新消息复核规则</summary><p>新消息由 DeepSeek 对照来源摘要做两次判断，再综合筛选。方向冲突不收录，分项相差超过 25 分不收录。两次判断来自同一模型，不代表独立信源。初评从实际形成时间起算。</p></details>
+<details><summary>新消息复核规则</summary><p>比特币含利率等宏观驱动。美股与全球要闻含纳斯达克、AI、特朗普、能源与战争，按相关市场影响评分。两类方向均指 BTC，缺乏依据时中性。旧闻按标题归类，原始评分保留。新消息由 DeepSeek 对照来源摘要做两次判断，再综合筛选。方向冲突不收录，分项相差超过 25 分不收录。两次判断来自同一模型，不代表独立信源。初评从实际形成时间起算。</p></details>
 <details><summary>历史评分标准 · v1</summary><p>总分为事件重要性 × 52% 加 BTC 影响 × 48%，再乘来源可信度。三项各 0–100 分。官方机构 100，指定财经来源 90，行业媒体 72，待复核 60。来源按域名识别，不能证明报道内容。</p><p>常规行业动态 12 / 8，ETF 资金 54 / 48，美国利率 76 / 72，政策决定 87 / 84，战争威胁 78 / 68，战争、全球疫情或灾难 94 / 88。传言限制在 45 / 35。自动规则判断可修订，人工分优先。方向与重要性分开。每 100 分对应 3 px，图中只保留 40 分以上的事件，4 小时及以上周期从 45 分起显示。按分数优先，每屏 0–10 条，标题重叠或重复时只留一条。</p></details>
 <div class="head"><input type="search" id="search" placeholder="搜年份、标题、来源、理由"><select id="filter"><option value="">全部方向</option><option value="1">偏多</option><option value="-1">偏空</option><option value="0">待定</option><option value="edit">已修订</option></select><button id="prev">上一页</button><button id="next">下一页</button><span id="total"></span></div>
-<p id="sync"></p><div class="grid"><table><thead><tr><th>缩略新闻标题</th><th>方向</th><th>分数</th><th>5 分钟</th><th>1 小时</th><th>24 小时</th><th>7 天</th><th>时间 UTC+8 或来源日期</th><th>来源 ↗</th><th>可信</th><th>重要</th><th>影响</th><th>判断依据</th><th>报道标题</th></tr></thead><tbody id="records"></tbody></table></div></dialog>
+<p id="sync"></p><div class="grid"><table><thead><tr><th>缩略新闻标题</th><th>方向</th><th>分数</th><th>5 分钟</th><th>1 小时</th><th>24 小时</th><th>7 天</th><th>时间 UTC+8 或来源日期</th><th>来源 ↗</th><th>可信</th><th>重要</th><th>影响</th><th>判断依据</th><th>报道标题</th><th>分类</th></tr></thead><tbody id="records"></tbody></table></div></dialog>
 <dialog id="edit"><form id="rating"><div class="head"><b>修订判断</b><button type="button" onclick="this.closest('dialog').close()">取消 ×</button></div><p id="subject"></p><p>本页修订不会上传，刷新或切换模式前请导出 CSV。</p>
 <label>缩略新闻标题<input id="caption" required maxlength="60"></label><label>方向<select id="direction"><option value="1">偏多</option><option value="0">待定</option><option value="-1">偏空</option></select></label><label>绝对分<input type="number" required id="points" min="0" max="100"></label>
 <label>修订理由<input id="note" required maxlength="500"></label><button aria-pressed="true">暂存本页修订</button><p id="error"></p><h3>历史版本</h3><div id="history"></div></form></dialog>
@@ -1191,7 +1194,7 @@ function headerTools(p,pi,tb,tf,log,inv,mg,pp,pcx){
   const tools=node('div','');tools.id='eventTools'
   const hide=tool(hideNews?'显示新闻':'隐藏新闻',toggleNewsLines);hide.id='hideNews'
   if(!equity)tools.append(flowBtn)
-  tools.append(tool('大事记',showArchive),hide)
+  tools.append(topicPicker(),tool('大事记',showArchive),hide)
   tb.append(nav,tools,mg,pp)
   requestAnimationFrame(()=>syncPeriods(p,true))
  }else{
@@ -3385,7 +3388,7 @@ function paintNotes(layer,visible,w){
   wire.setAttribute('fill','none');svg.append(wire)
   Object.assign(btn.style,{left:(center-card/2)+'px',width:card+'px',height:height+'px',top:top+'px',fontSize:size+'px'})
   const meta=node('span','')
-  meta.append(node('b',(item.bias>0?'▲ ':item.bias<0?'▼ ':'◆ ')+item.score),node('time',eventStamp(item)))
+  meta.append(node('b',(item.bias>0?'▲ ':item.bias<0?'▼ ':'◆ ')+item.score+(newsTopic==='all'?(item.category==='btc'?' · BTC':' · 全球'):'')),node('time',eventStamp(item)))
   const brief=node('small',item.summary===item.label?item.title:item.summary)
   brief.className='brief'
   btn.append(meta,node('strong',item.label),brief)
@@ -3402,6 +3405,37 @@ function paintNotes(layer,visible,w){
  moveArrows(layer,visible)
 }
 
+const topicNames={all:'全部新闻',btc:'比特币',world:'美股与全球要闻'}
+const topicValue=new URLSearchParams(location.search).get('topic')||localStorage.btcNewsTopic
+let newsTopic=['btc','world'].includes(topicValue)?topicValue:'all'
+function topicOf(v){
+ if(['btc','world'].includes(v.category))return v.category
+ const t=v.title+' '+v.label
+ if(/比特币|BTC\b|加密货币|加密资产|币安|稳定币|数字资产|虚拟货币|区块链|以太坊|Coinbase|Bitcoin|矿工|挖矿|币圈|FTX|萨尔瓦多购币/i.test(t))return 'btc'
+ return /纳指|纳斯达克|美股|科技股|英伟达|谷歌|微软|苹果公司|芯片|半导体|人工智能|算力|英特尔|台积电|特斯拉|大模型|OpenAI|DeepSeek|\bAI\b|AI芯片|AI投资|特朗普|川普|白宫|油价|油气|原油|石油|天然气|能源|电力|OPEC|霍尔木兹|军事|战争|开战|空袭|停火|冲突|俄乌|伊朗|以色列|袭击|入侵|军方|导弹|战事|美伊|制裁俄罗斯|红海/i.test(t)?'world':'btc'
+}
+function matchesTopic(i){return newsTopic==='all'||topicOf(i)===newsTopic}
+function topicPicker(){
+ const el=document.createElement('select')
+ el.className='topicPicker';el.setAttribute('aria-label','新闻分类')
+ el.title='比特币及宏观驱动 / 纳斯达克、AI、特朗普、能源、战争。箭头均指 BTC 方向。'
+ for(const [k,v] of Object.entries(topicNames))el.add(new Option(v,k))
+ el.value=newsTopic
+ el.onchange=()=>{
+  newsTopic=el.value;localStorage.btcNewsTopic=newsTopic
+  const u=new URL(location.href)
+  if(u.searchParams.has('topic')){u.searchParams.set('topic',newsTopic);history.replaceState(null,'',u)}
+  document.querySelectorAll('.topicPicker').forEach(e=>e.value=newsTopic)
+  page=0;if(panels[0])panels[0].pinned=null
+  if(byId('audit').open)renderTable()
+  if(byId('review').open)showReview()
+  if(byId('archive').open)showArchive()
+  if(isNews)scheduleMarkers()
+ }
+ return el
+}
+for(const id of ['audit','review','archive'])byId(id).querySelector('.head').after(topicPicker())
+
 const strip=byId('strip'), ledger=new Map(), revisions=new Map()
 let cursor=0, editing, syncPromise, rows=[], minNewsScore=Number(localStorage.newsMinScore??(localStorage.btcWatchThreshold?Math.ceil(Number(localStorage.btcWatchThreshold)/.03):0))
 byId('threshold').value=minNewsScore
@@ -3412,7 +3446,7 @@ function tone(i){
  const x=i.score/100
  return i.bias>0?'hsl('+(145+36*x)+' 95% '+(32+35*x)+'%)':i.bias<0?'hsl('+(360-38*x)+' 92% '+(65-43*x)+'%)':'#d6ad6d'
 }
-function collect(){return [...ledger.values()].sort((a,b)=>b.time-a.time)}
+function collect(){return [...ledger.values()].filter(matchesTopic).sort((a,b)=>b.time-a.time)}
 function storeRecord(i){
  if(!revisions.has(i.ref))revisions.set(i.ref,[])
  const list=revisions.get(i.ref)
@@ -3438,7 +3472,7 @@ function ingest(items){
   const ref=[v.time,url.href,v.title].join('|')
   if(ledger.has(ref))continue
   const stamp=Number.isSafeInteger(v.stamp)&&v.stamp>=v.time&&v.stamp<=Date.now()+60000?v.stamp:undefined
-  const item={time:v.time,archive:v.archive===true,dayOnly:v.dayOnly||null,label:v.label,title:v.title,source:v.source,link:url.href,summary:v.summary,kind:v.kind||'发布时间',bias:v.bias,score:v.score,reliability:v.reliability??'—',importance:v.importance??'—',impact:v.impact??'—',reason:v.reason||'公开简报',ref,stamp,version:v.archive?'历史回溯':'公开初评',rev:0,seq:initial.length+1}
+  const item={category:topicOf(v),legacy:!['btc','world'].includes(v.category),time:v.time,archive:v.archive===true,dayOnly:v.dayOnly||null,label:v.label,title:v.title,source:v.source,link:url.href,summary:v.summary,kind:v.kind||'发布时间',bias:v.bias,score:v.score,reliability:v.reliability??'—',importance:v.importance??'—',impact:v.impact??'—',reason:v.reason||'公开简报',ref,stamp,version:v.archive?'历史回溯':'公开初评',rev:0,seq:initial.length+1}
   initial.push(item);storeRecord(item);added++
  }
  return added
@@ -3544,7 +3578,7 @@ function showArchive(){
  for(const y of allYears)nav.append(tool(y,()=>selectYear(y)))
  selectYear(allYears[0])
  byId('archiveInfo').textContent='点标题读详情。'+(equity?'切换到 BTCUSDT 永续可定位周线。':'点「定位」查看对应周线。')+'合约上线前的事件仅列在此处和审计表。仅核实到日期的事件按来源日期标在日线及以上周期。'
- dlg.showModal()
+ if(!dlg.open)dlg.showModal()
 }
 function locateEvent(p){
  if(!targetEvent||p.tf!=='1w'||!p.chart)return
@@ -3588,12 +3622,12 @@ function markers(){
  }
  const visible=visibleEvents(items,w,sec,minNewsScore)
  paintNotes(layer,visible,w)
- byId('feedMeta').textContent='BTC 事件 · '+visible.length+' 条标记 · 新闻与历史记录 '+ledger.size+' 条'
+ byId('feedMeta').textContent=topicNames[newsTopic]+' · '+visible.length+' 条标记 · '+collect().length+' 条记录 · 方向指 BTC'
 }
 function story(i){
  const box=byId('storyBody');box.replaceChildren()
  const a=node('a',i.source+' ↗');a.href=i.link;a.target='_blank';a.rel='noopener'
- box.append(node('h3',i.title),node('p',eventTime(i)+' · '+i.kind),a,node('p',i.summary),node('p',[dir(i.bias),i.score+' 分',i.note||(i.archive?'历史回溯':i.reason)].join(' · ')))
+ box.append(node('h3',i.title),node('p',topicNames[topicOf(i)]+(i.legacy?'（历史归类）':'')+' · '+eventTime(i)+' · '+i.kind),a,node('p',i.summary),node('p',[dir(i.bias),i.score+' 分',i.note||(i.archive?'历史回溯':i.reason)].join(' · ')))
  if(i.dayOnly||i.time<launchDay)box.append(node('p',i.time<launchDay?'事件早于币安 BTCUSDT 永续合约上线，无对应行情。':'只核实到日期，不推算分钟级行情。'))
  else for(const f of [false,true]){
   const item=f?revisions.get(i.ref)[0]:i
@@ -3604,7 +3638,7 @@ function story(i){
 }
 function closeStory(){byId('story').close()}
 function showReview(){
- const box=byId('report'),items=Array.from(revisions.values(),a=>a[0])
+ const box=byId('report'),items=Array.from(revisions.values(),a=>a[0]).filter(matchesTopic)
  box.replaceChildren()
  const main=cohort(items,1,true)
  if(!items.some(i=>i.stamp))box.append(node('p','历史简报缺少可验证的公开初评时间，历史补录不计入初评命中率。'))
@@ -3658,7 +3692,7 @@ function renderTable(){
  for(const i of rows.slice(page*200,page*200+200)){
   const tr=node('tr',''),btn=node('button',i.label+' ✎'),a=node('a',i.source+' ↗')
   btn.onclick=()=>edit(i);a.href=i.link;a.target='_blank';a.rel='noopener'
-  for(const v of [btn,dir(i.bias),i.score,...outcomes(i).map(pct),eventTime(i),a,i.reliability,i.importance,i.impact,i.note||i.reason,i.title]){
+  for(const v of [btn,dir(i.bias),i.score,...outcomes(i).map(pct),eventTime(i),a,i.reliability,i.importance,i.impact,i.note||i.reason,i.title,topicNames[topicOf(i)]]){
    const td=node('td','');td.append(v);tr.append(td)
   }
   tr.children[1].style.color=i.bias>0?'var(--tone-green,#52e3c9)':i.bias<0?'var(--tone-red,#fc8898)':'var(--tone-yellow,#d6ad6d)'
@@ -3690,8 +3724,8 @@ byId('next').onclick=()=>{page++;renderTable();byId('records').parentNode.parent
 byId('search').oninput=byId('filter').onchange=()=>{page=0;renderTable()}
 byId('auditBtn').onclick=()=>{renderTable();byId('audit').showModal();syncLedger()}
 byId('export').onclick=()=>{
- const csv=[['时间 UTC+8 或来源日期','缩略新闻标题','方向','分数','来源','可信','重要','影响','判断依据','标题','链接','版本','记录时间 UTC+8','修订理由','事件编号',...terms.map(t=>'发布后 '+t),...terms.map(t=>'初评后 '+t)]]
- for(const i of rows)for(const x of revisions.get(i.ref)||[i])csv.push([eventTime(x),x.label,dir(x.bias),x.score,x.source,x.reliability,x.importance,x.impact,x.reason,x.title,x.link,x.rev||x.version,x.stamp?fullTime.format(x.stamp):'',x.note||'',x.ref,...outcomes(x).map(pct),...outcomes(revisions.get(x.ref)[0],true).map(pct)])
+ const csv=[['分类','时间 UTC+8 或来源日期','缩略新闻标题','方向','分数','来源','可信','重要','影响','判断依据','标题','链接','版本','记录时间 UTC+8','修订理由','事件编号',...terms.map(t=>'发布后 '+t),...terms.map(t=>'初评后 '+t)]]
+ for(const i of rows)for(const x of revisions.get(i.ref)||[i])csv.push([topicNames[topicOf(x)],eventTime(x),x.label,dir(x.bias),x.score,x.source,x.reliability,x.importance,x.impact,x.reason,x.title,x.link,x.rev||x.version,x.stamp?fullTime.format(x.stamp):'',x.note||'',x.ref,...outcomes(x).map(pct),...outcomes(revisions.get(x.ref)[0],true).map(pct)])
  const a=node('a','');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(row=>row.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='BTC新闻审计.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 
