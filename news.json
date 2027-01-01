@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T11:06:52.546+08:00",
+  "updatedAt": "2027-01-01T14:31:34.925+08:00",
   "events": [
     {
       "source": "Bitcoin Magazine",
@@ -1193,6 +1193,10 @@
       [
         "2026-12-30",
         107.0
+      ],
+      [
+        "2026-12-31",
+        107.44
       ]
     ],
     "y2": [
@@ -1518,19 +1522,10 @@
   "assessmentAt": "2026-12-31T07:19:18.780000+08:00",
   "lastAnalysis": "纽约州寻求联邦认证其稳定币制度符合GENIUS法案，属监管框架推进而非已生效措施，对BTC资金通道的传导仍偏间接；NSA等五家美国政府机构敦促加快后量子密码迁移并点名比特币签名所用椭圆曲线，构成长期技术风险提示而非已证实威胁，短期缺乏供应或资金流证据。",
   "screened": {
-    "d25747861f1fe59c25fefbeed510ef701e6d2a694b6bd9b5bebb56037ad8081d": 1798609636000,
-    "37d66f42fdf334c24ad85897a18cf3e2ddb9831ffd87d520ed4a6dff91a21193": 1798606201000,
-    "b2e154aaec260aeee188f267c1441c67266a0a75c86d048289ff94f019e1c0cf": 1798603096000,
-    "a78b3771101eef39530fbc7aab676e9217a6324916e5a22fb794c99164fa2266": 1798602445000,
-    "5fe65c268f84ed3c69fcf4044c4edc8a84545a6575740a249985a0be057d292d": 1798607077000,
-    "809a9959261b35998df6759a5bc77ca1e0102f8a749c63753f3b80ff3128418e": 1798603985000,
-    "b1cbdb23481c05d9d91b415c0cc44dba3a6a72088ce0cbf48dda3a59a124bac1": 1798610460000,
     "87e37238f0c9d254f22c454681b3a393006a18d9a05e167530099e6bfb6e5b65": 1798621262000,
     "e051db95166dab878eb8030dee1ee4b7fc492be74ea3813fc5d5ce89575dc9b5": 1798618175000,
     "5cfc4719c9dfcc4a9913a1b6cfad50d35724ee2c78802917889d78c10f8c4208": 1798616657000,
     "9b0b9c633611cd17bc9213ff00dd0ca615cd1b43c6ea60e9a9dbcd72809ee9c8": 1798613343000,
-    "d4dda5fd0dab89f7a31a863b168caaa941f6756b1ed7549e2297f93b5f0f0dd7": 1798611092000,
-    "15ee60a62d0be89b4f895579fedad0fcedb43779ab59993b54a7f960246e442b": 1798609151000,
     "e00fcb16b9c3a00ad96694f5ebc78d6e12a9648bfba1f76a1400cdccb902bcd3": 1798625747000,
     "55926ac2c2a32399f857e480edb63e6309054084d5de99688f195fbe52c0bf0d": 1798628463000,
     "28049dfe1e905ac18633eedef6a236ee80700cff45ece7ce78b90d776670910b": 1798628400000,
@@ -1615,10 +1610,13 @@
     "89ec76c1f33effcbc228f11d47e51a443e5a23fb15e96f4d9f763c026f750bc1": 1798692247000,
     "adbf6f4b2ead9035473fe772c2d2b8b01d676a6695595fa740a0a098cf9b8eee": 1798648618000,
     "b20798f41d52e844dd55a2608e46eeebb5d5fa6aaec85374345a2a3591cb8e63": 1798628463000,
-    "0fc9b501e16389a6b81c22af5f94663e4bb0726cafe3d7ccdca0adffd80787c4": 1798606140000,
     "64ae6af6656ca7eecddd12a7a94d895538f03d83e717aff0cc1a6bea042c31af": 1798764390000,
     "6753ead8ce7423e5c72d29cc29221e873f3710cbdb4ee9f1f5f5c28bbfce4795": 1798745894000,
-    "97d5e57c1ccc735444f17800371de89d33d052e8febcec716146a93689f17647": 1798630260000
+    "97d5e57c1ccc735444f17800371de89d33d052e8febcec716146a93689f17647": 1798630260000,
+    "a78b3771101eef39530fbc7aab676e9217a6324916e5a22fb794c99164fa2266": 1798656991000,
+    "44a4e2d80250fab35f41debd49c22e0148b3856632f96d8f61b87b4d9c048899": 1798772548000,
+    "364a1f60e988c7f57a65e2b75747c42519adb1258c35b154ddf42639663980a8": 1798764390000,
+    "6e264d328d5ffb81d3a92392b3eb684c5def16574ad4f46ca18f6fba58bd1a17": 1798634788000
   },
   "sourcesChecked": [
     "美联储",
@@ -1629,7 +1627,6 @@
     "路透社",
     "新华社（聚合转引）",
     "中国官媒聚合",
-    "沙特官媒聚合",
     "日本央行",
     "欧洲央行",
     "国际清算银行（聚合转引）",
@@ -1642,19 +1639,12 @@
     "Bitcoin Magazine",
     "白宫",
     "众院议长（聚合转引）",
+    "众院民主党领导层（聚合转引）",
     "国会",
     "CBO"
   ],
   "assessment": "本次未筛出通过双重复核的新增事件。",
-  "assessmentTime": "2027-01-01T11:06:52.546000+08:00",
+  "assessmentTime": "2027-01-01T14:31:34.925000+08:00",
   "rulesVersion": "7cc32347d5de",
-  "dateOnlySources": [
-    {
-      "source": "国会",
-      "date": "2026-12-30",
-      "title": "Diversity Jurisdiction Inflation Adjustment Act",
-      "excerpt": "Signed by President.",
-      "link": "https://www.congress.gov/bill/119th-congress/senate-bill/4850/all-actions"
-    }
-  ]
+  "dateOnlySources": []
 }
