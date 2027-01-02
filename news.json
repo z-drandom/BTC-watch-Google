@@ -1,6 +1,40 @@
 {
-  "updatedAt": "2027-01-03T02:11:03.074+08:00",
+  "updatedAt": "2027-01-03T02:54:30.329+08:00",
   "events": [
+    {
+      "source": "路透社",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQMnpzX1Y2UTV2Ym9mWFB0RVlIVEstbUFXNVZCdnh4ZjJCdE9yVWEtYXNjUmlxODFLazB4QjhKckUwQTdGVXA1TDNxMzNuWDdsTUNkbm5iSU9BanRpTTVSdUdxS29BTXJkMDVZSjk1YVZHZUVnNGMtRjU0VFZCOUU1cWU5bjN4eS1WU21XMVVPVnVseUI3LVNMMWU5TWtYQWQ3SE8xRVA1NVI5Ym54amZUdzg3c2U3RDN1WENqbTlB?oc=5",
+      "time": 1798914310000,
+      "kind": "聚合转引",
+      "reliability": 60,
+      "title": "美以称哈梅内伊被击杀，伊朗安全高官准备主导战事",
+      "label": "美以称击杀哈梅内伊",
+      "summary": "美以称哈梅内伊被击杀，伊朗安全高官准备主导战事。该说法来自美以，伊朗方面未证实。",
+      "reason": "战争领导层变动属安全事件，但击杀说法仅由交战方提出，未经独立证实，影响存在不确定性。",
+      "bias": 0,
+      "category": "world",
+      "score": 40,
+      "importance": 72,
+      "impact": 60,
+      "stamp": 1798916077050
+    },
+    {
+      "source": "AI 产业（聚合转引）",
+      "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPSUhnMU10TUt1YnY1Tml1MnRBQ21DOGoxa2JQV3A5ZVBkVTNTclkxd1BzVFU0NENocEJNUTVUWlRoS0I2M1dpZmp1aVVrVXFKVlkzVDk2M2xUTjlHRHc4R3ZHSTFEWUY2U3NCRWl3UE5WQ25PbmVVUW9NWTdObUpTQ2xIaGRhdENwUm9YMHVzQWdIWXhsNGtlQko1aWhQbTNWazQ1Uy0yaS11dlNTNHRkSWVtbmtqVEwxQXVJZWdB?oc=5",
+      "time": 1798912063000,
+      "kind": "聚合转引",
+      "reliability": 60,
+      "title": "意大利向塞浦路斯派遣军舰，美以对伊朗战事重启",
+      "label": "意大利派军舰赴塞浦路斯",
+      "summary": "意大利向塞浦路斯派遣军舰，美以对伊朗战事重启。属聚合转引，细节未独立核实。",
+      "reason": "军舰部署反映冲突外溢至地中海东部，属安全与航运风险变化；聚合转引，细节待核实。",
+      "bias": 0,
+      "category": "world",
+      "score": 32,
+      "importance": 55,
+      "impact": 50,
+      "stamp": 1798916077050
+    },
     {
       "source": "CoinDesk",
       "link": "https://www.coindesk.com/business/2027/01/02/french-crypto-holders-can-cut-tax-penalties-by-disclosing-wallets-despite-privacy-fears",
@@ -2131,8 +2165,8 @@
       ]
     ]
   },
-  "assessmentAt": "2027-01-03T02:11:03.074000+08:00",
-  "lastAnalysis": "比特币｜法国以减轻税务处罚鼓励加密持有者披露钱包，伊朗最大加密交易所因美以空袭暂停提现，两者分别指向合规申报与地缘冲突下的流动性风险；但法国方案仍伴随隐私与安全担忧，伊朗提现冻结的持续时间及对BTC的传导尚待验证。\n美股与全球要闻｜本批中东局势以白宫授权对伊军事行动、伊朗威胁袭击海湾石油终端及沙特称最大炼油厂遭袭、马克龙下令军舰部署塞浦路斯、美军对伊朗岛屿投下“炸弹之母”等事实为主，显示冲突仍在升级并外溢至能源与航运；但袭击与威胁多为交战方说法、尚未证实，且近期报道显示特朗普曾称打击“并非迫在眉睫”、德黑兰寻求地区谈判，局势走向仍待验证。",
+  "assessmentAt": "2027-01-03T02:54:30.329000+08:00",
+  "lastAnalysis": "比特币｜本次未筛出通过双重复核的新增事件。\n美股与全球要闻｜美以称击杀哈梅内伊、意大利向塞浦路斯派军舰等中东冲突升级迹象指向安全与航运风险上升，但击杀说法仅由交战方提出、伊朗未证实，且近期报道显示特朗普称打击“并非迫在眉睫”、德黑兰寻求地区谈判，冲突走向仍待验证。",
   "screened": {
     "08253b71dc5394621fb61a9974fe4bc19468a21ce386df3046b5ad7602648150": 1798752993000,
     "4a4916cfa146eaf0f170076c0e26152d6653005db1fdda6433c61d859b79c56c": 1798752349000,
@@ -2174,7 +2208,6 @@
     "c18d4927949778bdcb153e51d9e37ecaf80eb8be18513f76b380688c269f33c4": 1798758175000,
     "dfa2c7c8fe58b8e5842fdaa0c55df8ba680d6b1fd08bbb45bd0906d97f5a87e1": 1798804465000,
     "260a5f8a58d3bf83c9716e27443af9110e7ee386a69428aaa120b56665888d72": 1798757880000,
-    "884a261a0f2eaf9a16848214ee9d35ab4d0dd3fb079ea89309fb081de9797ca0": 1798743152000,
     "6f2b755cec91e6a3e3d5aef89c70ed901fd588335cc15a4802fd26ed647ae0fc": 1798757040000,
     "b9c2d1c7f6116d86471a9a4ebfb20cf035dff9fb2f7628cf729f66f8bcb34ddf": 1798754740000,
     "4f355a4cf9edb8e8fff7f81064fd03babe08a5be1b50a8316cf647233b1ddedb": 1798754500000,
@@ -2218,9 +2251,6 @@
     "4d8ffe42137efb436272709b15056be2a2ffcb066a7e4ec2b3034733582df215": 1798745940000,
     "c86ec24b31002d8b9cd1cb527284580f4ac6fd099164becaa2e7383851955eee": 1798744884000,
     "5fdf843adfeb2124a971e296b86dddacaaf0673feeb6f741071f3b3ce23279b1": 1798744652000,
-    "8522ba9482c57ccc4b9c81deb2f90dedc3ee51d639ed59c608fca753f40c6ee1": 1798742741000,
-    "2346e21b47c17b90ee84612ff560b06be9640ac72a68fb3ffc6a9aee0eae93b7": 1798742640000,
-    "12377827912d0c6d491668c6996215520cae3b1010895bfbf39abd2007dfceeb": 1798740899000,
     "96edfef3da3af23766484e067212d1cc3830f1624af367d1469930780cf9fd98": 1798833842000,
     "e383c5d16af74e90ae0175fd5028694f071d18d55897a5080150a14d798ef77d": 1798829340000,
     "c8d89754ca1a6d87f33d7107e29be18dd3c56592bd5bc351ede634d73d500f2c": 1798767844000,
@@ -2247,7 +2277,6 @@
     "dc257db9ca511720ef42692cf979df6e081d5a8690be63e2a87f5f1c5257ed97": 1798817396000,
     "5189c54cb0df952f65365b7babd61689384c1a465ea4591c5d2ad564fde973fe": 1798776660000,
     "7d286e37a43f6a5f8a48387134f97b665a8b3f50b33d6e61f5702d4fca443c1e": 1798754762000,
-    "3382cd45722b6b4bcdcf7744926dfd423fab8e068ae64d97a5ea1b2bb7d4348d": 1798740812000,
     "83707fb70081e77d4e1fac752b6a1fa8ad80e4c1d33e11aacadff563c72be4d0": 1798856708000,
     "5aab58337a30e9830cf759cad49f221b518413c012a9992797bfa40e3f305f5c": 1798858020000,
     "55d64c502f1ad4e34665e7721a3d8d256284e731e39b8134f1e06074ba3e27ba": 1798855011000,
@@ -2313,7 +2342,13 @@
     "34ec608c942ba01da27c29bfa55cf1ddbbe308867c8fd966360d021594c30a6b": 1798873987000,
     "f743c8f7dc5a3a847ad47506b3869b5a79cdeae78d07ffc4148cd3ca0abe4759": 1798866061000,
     "7daf2e02f7d7d64b6ceb8e6651ca1424451109aa18ab9795e62bbef399b295ba": 1798853848000,
-    "bef42601296ccf3da44ed16ad096a8a040aacaac4b0649416ebdbb9a18d7e30c": 1798761368000
+    "bef42601296ccf3da44ed16ad096a8a040aacaac4b0649416ebdbb9a18d7e30c": 1798761368000,
+    "26767c58868f5a337713ea85f20a29571b3d888572fdd1067fe793296986fcd4": 1798914310000,
+    "0164b6eca771b2ba6c59aa482b0746d442f01fb75684b072bd3afec1960122a7": 1798912063000,
+    "e60fc1d29f1c6ff8c7255281675fc135d9d916b690c2ae96fc24bdd709909327": 1798912033000,
+    "795be2e870b2a6e2069761e1926b6629b264295f05558bf5b879e2bad257c7f8": 1798910935000,
+    "c734621631c31f22c2eb13043690cc9efba232b22f7e0520eb1fcd868c70cb57": 1798910844000,
+    "d9718b11b15d0bfd994d26514621a3207fc227114b78b309b67d1905bf062338": 1798909185000
   },
   "sourcesChecked": [
     "美联储",
@@ -2347,12 +2382,12 @@
     "国会",
     "CBO"
   ],
-  "assessment": "比特币｜法国以减轻税务处罚鼓励加密持有者披露钱包，伊朗最大加密交易所因美以空袭暂停提现，两者分别指向合规申报与地缘冲突下的流动性风险；但法国方案仍伴随隐私与安全担忧，伊朗提现冻结的持续时间及对BTC的传导尚待验证。\n美股与全球要闻｜本批中东局势以白宫授权对伊军事行动、伊朗威胁袭击海湾石油终端及沙特称最大炼油厂遭袭、马克龙下令军舰部署塞浦路斯、美军对伊朗岛屿投下“炸弹之母”等事实为主，显示冲突仍在升级并外溢至能源与航运；但袭击与威胁多为交战方说法、尚未证实，且近期报道显示特朗普曾称打击“并非迫在眉睫”、德黑兰寻求地区谈判，局势走向仍待验证。",
-  "assessmentTime": "2027-01-03T02:11:03.074000+08:00",
+  "assessment": "比特币｜本次未筛出通过双重复核的新增事件。\n美股与全球要闻｜美以称击杀哈梅内伊、意大利向塞浦路斯派军舰等中东冲突升级迹象指向安全与航运风险上升，但击杀说法仅由交战方提出、伊朗未证实，且近期报道显示特朗普称打击“并非迫在眉睫”、德黑兰寻求地区谈判，冲突走向仍待验证。",
+  "assessmentTime": "2027-01-03T02:54:30.329000+08:00",
   "rulesVersion": "0a20cedb8789",
   "dateOnlySources": [],
   "categoryCounts": {
-    "btc": 2,
-    "world": 5
+    "btc": 0,
+    "world": 2
   }
 }
